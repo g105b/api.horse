@@ -16,6 +16,7 @@ use App\Request\RequestRepository;
 use App\Request\SecretRepository;
 use App\Response\ResponseRepository;
 use GT\Http\ServerInfo;
+use GT\Http\Response;
 use GT\Http\Uri;
 use GT\Routing\Path\DynamicPath;
 use GT\Session\Session;
@@ -81,6 +82,10 @@ class ServiceLoader extends DefaultServiceLoader {
 				return $collectionRepository->create();
 			}
 
+			// A client that drops the session cookie cannot own the share ID
+			// from the previous redirect. Keep it read-only and explain how
+			// to start a session instead of treating an empty link as a fault.
+			$this->container->get(Response::class)->redirect("/session-required/");
 			throw new NoCollectionsAvailableException("No collections available.");
 		}
 
