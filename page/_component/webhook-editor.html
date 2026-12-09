@@ -6,7 +6,14 @@
 		<input name="name" required />
 	</label>
 	<button name="do" value="update-name">Update</button>
-	<button name="do" value="delete-webhook" class="negative" onclick="return confirm('Delete this webhook?')">Delete</button>
+	<button type="button" class="negative" popovertarget="deleteWebhook">Delete</button>
+	<section id="deleteWebhook" popover="auto" role="dialog" aria-labelledby="deleteWebhookTitle">
+		<h2 id="deleteWebhookTitle">Delete this webhook?</h2>
+		<div class="actions">
+			<button name="do" value="delete-webhook" class="negative">Confirm</button>
+			<button type="button" popovertarget="deleteWebhook" popovertargetaction="hide">Cancel</button>
+		</div>
+	</section>
 </form>
 
 <h1>Endpoints</h1>
@@ -31,7 +38,14 @@
 
 			<div class="actions">
 				<button name="do" value="add-endpoint">Add</button>
-				<button name="do" value="delete-endpoint" onclick="return confirm('Delete this endpoint?')">Delete</button>
+				<button type="button" class="negative" popovertarget="deleteEndpoint">Delete</button>
+				<section id="deleteEndpoint" popover="auto" role="dialog" aria-labelledby="deleteEndpointTitle">
+					<h2 id="deleteEndpointTitle">Delete this endpoint?</h2>
+					<div class="actions">
+						<button name="do" value="delete-endpoint" class="negative">Confirm</button>
+						<button type="button" popovertarget="deleteEndpoint" popovertargetaction="hide">Cancel</button>
+					</div>
+				</section>
 			</div>
 		</form>
 	</li>

@@ -18,6 +18,6 @@ function go(
 	}
 
 	if($input->contains("unauthorised")) {
-		$element->querySelector("#sharedReadOnlyDialog")->open = true;
+		$element->querySelector("#sharedReadOnlyDialog")->hidden = false;
 	}
 }

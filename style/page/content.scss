@@ -1,18 +1,35 @@
-@use "../../../../BrightFlair/flair/style/flair";
+@use "../../node_modules/flair/style/lib/flair";
 
 body > main > section:has(> article.panel),
 body > section:has(> article.panel) {
 	@extend %l-page-frame;
+	@extend %p-stack;
 	--theme-page-margin: 0;
-	display: grid;
-	gap: var(--theme-space-6);
+	--theme-page-width: none;
+	--theme-page-padding-block: 0px;
+	--theme-page-gutter: var(--theme-space-4);
+	--theme-prose-measure: 46rem;
+	--theme-stack-gap: var(--theme-space-6);
 	padding-block-end: 8rem;
 
 	> article.panel {
 		@extend %p-prose;
-		--theme-text-leading: 1.55;
+		@extend %o-panel;
+		--theme-surface-padding: 0px;
+		--theme-surface-border-width: 0px;
+		--theme-surface-background: transparent;
+		--theme-surface-shadow: none;
+		--theme-text-leading: 1.5;
 		inline-size: 100%;
-		max-inline-size: var(--theme-prose-measure, 65ch);
+		max-inline-size: var(--theme-prose-measure);
+
+		> :first-child {
+			padding-block-start: var(--theme-space-4);
+		}
+
+		@media (min-width: flair.$break-wide) {
+			max-inline-size: min(var(--theme-prose-measure), calc(50vw - var(--theme-space-8)));
+		}
 
 		pre {
 			@extend %o-code-block;
@@ -23,8 +40,7 @@ body > section:has(> article.panel) {
 		}
 
 		form {
-			display: grid;
-			gap: var(--theme-space-4);
+			@extend %p-form-fields;
 			margin-block-start: var(--theme-space-8);
 
 			> label:not(:has(input[type="checkbox"])) {
@@ -59,16 +75,18 @@ body.uri--mailing-list {
 body.uri--sponsor p.sponsor {
 	display: flex;
 	justify-content: center;
-	margin-block: var(--theme-space-10, 4rem);
+	margin-block: calc(var(--theme-space-8) * 2);
 
 	@include flair.icon;
 
 	> a {
-		@extend %o-button-primary;
-		--theme-button-padding-block: var(--theme-space-6);
-		--theme-button-padding-inline: var(--theme-space-8);
-		--theme-button-font-size: 1.5rem;
-		inline-size: min(100%, 22rem);
-		box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--theme-color-text) 15%, transparent);
+		@extend %o-button;
+		--theme-button-background: color-mix(in srgb, var(--theme-color-surface-disabled) 90%, var(--app-sponsor-color));
+		--theme-button-text: color-mix(in srgb, var(--theme-color-text) 50%, var(--app-sponsor-color));
+		--theme-button-border: color-mix(in srgb, var(--theme-color-border) 50%, var(--app-sponsor-color));
+		--theme-focus-color: var(--app-sponsor-color);
+		--theme-button-padding-inline: var(--theme-space-2);
+		--theme-button-font-size: var(--theme-heading-2);
+		inline-size: min(100%, 12rem);
 	}
 }

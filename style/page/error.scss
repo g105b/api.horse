@@ -1,0 +1,29 @@
+@use "../../node_modules/flair/style/lib/flair";
+
+body.dir--_error > main {
+	@extend %p-stack;
+	--theme-stack-gap: 0px;
+	--app-error-title-size: 5rem;
+	align-items: center;
+	padding-inline: var(--theme-space-4);
+
+	> img {
+		inline-size: min(100%, 24rem);
+		max-block-size: 40svh;
+		object-fit: contain;
+		margin-block-start: calc(var(--theme-space-8) * 2);
+	}
+
+	> h1 {
+		font-size: var(--app-error-title-size);
+	}
+
+	> details {
+		@extend %o-disclosure;
+		max-inline-size: 46rem;
+	}
+
+	@media (min-width: flair.$break-wide) {
+		--app-error-title-size: 10rem;
+	}
+}

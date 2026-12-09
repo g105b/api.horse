@@ -1,7 +1,7 @@
 <?php
 namespace App\Request;
 
-use Gt\DomTemplate\BindGetter;
+use GT\DomTemplate\BindGetter;
 use Stringable;
 
 abstract class BodyEntity implements Stringable {
@@ -9,7 +9,6 @@ abstract class BodyEntity implements Stringable {
 	public ?array $parameters = null;
 	public ?string $content = null;
 
-	/** @param null|string|array<BodyParameterEntity> $content */
 	public function __construct(
 		public string $id,
 		public ?string $derivedType = null,

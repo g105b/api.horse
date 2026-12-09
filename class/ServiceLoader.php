@@ -15,10 +15,10 @@ use App\Request\RequestEntity;
 use App\Request\RequestRepository;
 use App\Request\SecretRepository;
 use App\Response\ResponseRepository;
-use Gt\Http\ServerInfo;
-use Gt\Http\Uri;
-use Gt\Routing\Path\DynamicPath;
-use Gt\Session\Session;
+use GT\Http\ServerInfo;
+use GT\Http\Uri;
+use GT\Routing\Path\DynamicPath;
+use GT\Session\Session;
 use GT\WebEngine\Service\DefaultServiceLoader;
 
 class ServiceLoader extends DefaultServiceLoader {

@@ -1,4 +1,4 @@
-@use "../../../../BrightFlair/flair/style/flair";
+@use "../../node_modules/flair/style/lib/flair";
 
 http-message {
 	display: block;
@@ -38,7 +38,7 @@ http-message {
 	}
 
 	.response-image {
-		padding: var(--theme-space-4);
+		--theme-region-padding: var(--theme-space-4);
 
 		img {
 			display: block;
@@ -105,7 +105,7 @@ http-message {
 		}
 		.syntax-tag-name {
 			color: var(--theme-syntax-tag, var(--theme-color-accent));
-			font-weight: 700;
+			font-weight: var(--theme-label-weight);
 		}
 		.syntax-attribute-name { color: var(--theme-syntax-attribute, var(--theme-color-accent)); }
 		.syntax-attribute-value,
@@ -116,7 +116,7 @@ http-message {
 		.type-null,
 		.type-boolean {
 			color: var(--theme-syntax-number, var(--theme-color-accent));
-			font-weight: 700;
+			font-weight: var(--theme-label-weight);
 		}
 	}
 }

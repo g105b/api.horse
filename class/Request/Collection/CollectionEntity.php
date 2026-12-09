@@ -2,7 +2,7 @@
 namespace App\Request\Collection;
 
 use App\Slug;
-use Gt\DomTemplate\BindGetter;
+use GT\DomTemplate\BindGetter;
 
 class CollectionEntity {
 	public readonly string $id;

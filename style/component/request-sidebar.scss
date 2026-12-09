@@ -1,16 +1,21 @@
-@use "../../../../BrightFlair/flair/style/flair";
+@use "../../node_modules/flair/style/lib/flair";
 
 main:has(> request-sidebar) {
 	@extend %l-workspace;
 	--theme-sidebar-width: 24rem;
-	--theme-workspace-gap: 2rem;
+	--theme-workspace-gap: var(--theme-space-8);
 	--theme-workspace-panel: 24rem;
-	--theme-workspace-panel-max: 48rem;
+	--theme-workspace-panel-max: 46rem;
 	--theme-workspace-padding: 0 var(--theme-space-4) var(--theme-space-4);
 
 	> request-topbar {
 		display: block;
 		block-size: 0;
+	}
+
+	@media (min-width: flair.$break-wide) {
+		// A single working panel keeps the same column width as a pair.
+		--theme-workspace-panel-max: min(46rem, calc((100% - var(--theme-workspace-gap)) / 2));
 	}
 
 	@media (min-width: flair.$break-shell) {
@@ -24,6 +29,10 @@ request-sidebar {
 	@extend %p-side-navigation;
 	@extend %p-side-navigation-icons;
 	@include flair.icon;
+	// Match the primary tabs: outer gutter + link margin + inner padding.
+	--theme-side-nav-link-margin: 0 var(--theme-space-4);
+	--theme-nav-padding-inline: var(--theme-space-4);
+	--theme-side-nav-separator-width: calc(100% - var(--theme-space-4));
 	display: block;
 
 	> menu > li {
@@ -43,18 +52,20 @@ request-sidebar {
 
 			label { margin: 0; }
 			.drag-handle {
-				display: block;
-				inline-size: 2rem;
+				@extend %p-icon;
+				--theme-icon: url("/asset/icon/grip-horizontal.svg");
+				--theme-icon-gap: 0px;
+				--theme-icon-opacity: 0.65;
+				display: flex;
+				align-items: center;
+				inline-size: var(--theme-space-8);
 				block-size: 100%;
-				background: currentColor;
-				mask: url("/asset/icon/grip-horizontal.svg") center / 1.25rem no-repeat;
 				cursor: grab;
-				opacity: 0.65;
-				&:hover, &:focus-visible { opacity: 1; }
+				&:hover, &:focus-visible { --theme-icon-opacity: 1; }
 				&:active { cursor: grabbing; }
 			}
 			input, button {
-				inline-size: 3rem;
+				inline-size: var(--theme-space-12);
 				block-size: 100%;
 				padding: 0;
 			}

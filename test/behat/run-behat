@@ -18,7 +18,7 @@ FAKE_SERVER_PORT="${BEHAT_FAKE_SERVER_PORT:-$(pick_port)}"
 APP_COMMAND="${BEHAT_APP_COMMAND:-php -d display_errors=0 -S ${APP_HOST}:${APP_PORT} -t ${ROOT_DIR}/www ${ROOT_DIR}/vendor/phpgt/webengine/go.php}"
 FAKE_SERVER_COMMAND="${BEHAT_FAKE_SERVER_COMMAND:-php -d display_errors=0 -S ${FAKE_SERVER_HOST}:${FAKE_SERVER_PORT} ${ROOT_DIR}/test/behat/fake-server.php}"
 
-if [[ -z "$CHROME_BIN" ]]; then
+if [[ -z "${BEHAT_CHROME_API_URL:-}" && -z "$CHROME_BIN" ]]; then
 	for candidate in google-chrome-stable google-chrome chromium-browser chromium; do
 		if command -v "$candidate" >/dev/null 2>&1; then
 			CHROME_BIN="$(command -v "$candidate")"
@@ -27,7 +27,7 @@ if [[ -z "$CHROME_BIN" ]]; then
 	done
 fi
 
-if [[ -z "$CHROME_BIN" ]]; then
+if [[ -z "${BEHAT_CHROME_API_URL:-}" && -z "$CHROME_BIN" ]]; then
 	echo "No Chrome/Chromium binary found." >&2
 	echo "Set CHROME_BIN to a local Chrome or Chromium executable." >&2
 	exit 1
@@ -58,6 +58,10 @@ wait_for_port() {
 }
 
 cleanup() {
+	local status=$?
+	if ((status != 0)); then
+		cat /tmp/api-horse-behat-{app,fake-server,chrome}.log >&2 2>/dev/null || true
+	fi
 	if [[ -n "${APP_PID:-}" ]]; then
 		kill "$APP_PID" >/dev/null 2>&1 || true
 		wait "$APP_PID" 2>/dev/null || true
@@ -75,12 +79,15 @@ cleanup() {
 	fi
 }
 
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 cd "$ROOT_DIR"
 
 export BEHAT_BASE_URL="http://${APP_HOST}:${APP_PORT}"
-export BEHAT_CHROME_API_URL="http://${CHROME_HOST}:${CHROME_PORT}"
+EXTERNAL_CHROME_API_URL="${BEHAT_CHROME_API_URL:-}"
+export BEHAT_CHROME_API_URL="${EXTERNAL_CHROME_API_URL:-http://${CHROME_HOST}:${CHROME_PORT}}"
 export BEHAT_FAKE_SERVER_URL="http://${FAKE_SERVER_HOST}:${FAKE_SERVER_PORT}"
 export BEHAT_FAKE_SERVER_HOSTS="${BEHAT_FAKE_SERVER_HOSTS:-example.com}"
 export BEHAT_FAKE_RESPONSE_FILE="${BEHAT_FAKE_RESPONSE_FILE:-${ROOT_DIR}/test/behat/response/example.com.http}"
@@ -93,19 +100,30 @@ $APP_COMMAND >/tmp/api-horse-behat-app.log 2>&1 &
 APP_PID=$!
 wait_for_port "$APP_HOST" "$APP_PORT" "PHP application"
 
-CHROME_PROFILE_DIR="$(mktemp -d /tmp/api-horse-behat-chrome.XXXXXX)"
-"$CHROME_BIN" \
-	--headless=new \
-	--disable-dev-shm-usage \
-	--disable-gpu \
-	--no-first-run \
-	--no-default-browser-check \
-	--no-sandbox \
-	--remote-debugging-address="$CHROME_HOST" \
-	--remote-debugging-port="$CHROME_PORT" \
-	--user-data-dir="$CHROME_PROFILE_DIR" \
-	about:blank >/tmp/api-horse-behat-chrome.log 2>&1 &
-CHROME_PID=$!
-wait_for_port "$CHROME_HOST" "$CHROME_PORT" "Chromium remote debugger"
+if [[ -z "$EXTERNAL_CHROME_API_URL" ]]; then
+	CHROME_PROFILE_DIR="$(mktemp -d /tmp/api-horse-behat-chrome.XXXXXX)"
+	"$CHROME_BIN" \
+		--headless=new \
+		--blink-settings="scriptEnabled=${BEHAT_CHROME_SCRIPT_ENABLED:-true}" \
+		--disable-dev-shm-usage \
+		--disable-gpu \
+		--no-first-run \
+		--no-default-browser-check \
+		--no-sandbox \
+		--remote-debugging-address="$CHROME_HOST" \
+		--remote-debugging-port="$CHROME_PORT" \
+		--user-data-dir="$CHROME_PROFILE_DIR" \
+		about:blank >/tmp/api-horse-behat-chrome.log 2>&1 &
+	CHROME_PID=$!
+	wait_for_port "$CHROME_HOST" "$CHROME_PORT" "Chromium remote debugger"
+else
+	for ((i = 0; i < 100; i++)); do
+		if curl --max-time 1 --fail --silent "$BEHAT_CHROME_API_URL/json/version" >/dev/null; then
+			break
+		fi
+		sleep 0.2
+	done
+	curl --max-time 1 --fail --silent "$BEHAT_CHROME_API_URL/json/version" >/dev/null
+fi
 
-"$ROOT_DIR/$BEHAT_BIN" "$@"
+"$ROOT_DIR/$BEHAT_BIN" --strict --no-interaction "$@"

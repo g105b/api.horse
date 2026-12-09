@@ -1,21 +1,21 @@
-@use "../../../../BrightFlair/flair/style/flair";
+@use "../../node_modules/flair/style/lib/flair";
 
 response-viewer {
-	@extend %p-panel;
-	padding: 0;
-	border: 0;
-	background: transparent;
-	box-shadow: none;
-	--theme-panel-header-padding-block-start: var(--theme-space-6);
+	@extend %o-panel;
+	--theme-surface-padding: 0px;
+	--theme-surface-border-width: 0px;
+	--theme-surface-background: transparent;
+	--theme-surface-shadow: none;
+	--theme-panel-header-padding-block-start: var(--theme-space-4);
 
 	> header > form {
-		@extend %p-form-actions;
+		@extend %p-toolbar;
 		flex: 0 0 auto;
 		margin: 0;
 	}
 
 	> ul {
-		@extend %d-empty-message;
+		@extend %p-empty-message;
 		--theme-empty-message: "Send a request to get a response";
 		list-style: none;
 		margin: 0;

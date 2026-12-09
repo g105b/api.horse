@@ -1,9 +1,12 @@
 @use "font/mona-sans";
-@use "../../../BrightFlair/flair/style/flair" with (
+@use "../node_modules/flair/style/lib/flair" with (
 	$break-shell: 46rem,
+	$break-nav: 46rem,
+	$break-wide: 76rem,
 	$icon-names: (upload, webhook, server, heart, book, mail, mark-github, link-external, device-desktop, sun, moon, share, copy, key-asterisk, diff-added, grip-horizontal, lock, trash)
 );
-@use "../../../BrightFlair/flair/style/theme/github";
+@use "../node_modules/flair/style/lib/theme/github";
+@use "component/popover";
 @use "component/global-header";
 @use "component/request-topbar";
 @use "component/request-sidebar";
@@ -13,13 +16,17 @@
 @use "component/secrets-editor";
 @use "page/_common";
 @use "page/content";
+@use "page/error";
 
 html {
-	@include flair.base;
+	@include flair.init;
 	@include flair.defaults;
 	@include flair.controls;
 	@include flair.typography;
 	@include github.github;
+
+	// Application branding; the library owns the control and interaction rules.
+	--app-sponsor-color: hotpink;
 
 	font-size: 14px;
 	background: var(--theme-color-surface);

@@ -42,7 +42,7 @@ function go(
 		}
 	}
 
-	$document->querySelectorAll("[autofocus]")->forEach(function(Element $el) {
+	$element->querySelectorAll("[autofocus]")->forEach(function(Element $el) {
 		$el->autofocus = false;
 	});
 

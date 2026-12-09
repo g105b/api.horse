@@ -99,6 +99,7 @@ class RateLimiter {
 	}
 
 	/**
+	 * @param array<string, float|int> $bucket
 	 * @return array<string, float|int>
 	 */
 	private function getBucket(

@@ -1,14 +1,15 @@
-@use "../../../../BrightFlair/flair/style/flair";
+@use "../../node_modules/flair/style/lib/flair";
 
 // This component lives in the request page, rather than the global header,
 // but keeps its tools at the page's top edge.  On a narrow screen it becomes
-// a proper modal drawer; space at the shell breakpoint turns it into the
+// a native popover; space at the shell breakpoint turns it into the
 // familiar always-visible tool column.
 request-topbar {
 	--request-menu-toggle-width: 7.5rem;
-	--request-header-height: 8.8125rem;
+	--theme-actions-padding-block-start: 0px;
+	--theme-actions-gap: var(--theme-space-2);
 
-	@include flair.icon($prefix: "> #mobileMenu .share");
+	@include flair.icon;
 
 	> #mobileMenuToggle {
 		position: absolute;
@@ -20,52 +21,60 @@ request-topbar {
 	}
 
 	> #mobileMenu {
-		@extend %o-drawer;
-		gap: var(--theme-space-4);
-		align-content: start;
-		// A closed native dialog must remain absent on mobile. The `open`
-		// attribute keeps the no-JavaScript version in normal document flow.
-		&[open] { display: grid; }
+		@extend %o-popover;
+		--theme-popover-width: 100%;
+		inline-size: var(--theme-popover-width);
+		--theme-surface-background: var(--theme-color-surface-disabled);
+		--theme-surface-border-width: 0px;
+		--theme-surface-radius: 0px;
+		--theme-drawer-gap: var(--theme-space-4);
+		inset: 0 0 auto;
+		margin: 0;
+		padding-block-start: max(
+			calc(var(--theme-space-4) + 44px + var(--theme-space-4)),
+			env(safe-area-inset-top)
+		);
 
-		&[open]:not(:modal) {
-			position: static;
+		&:popover-open {
+			display: flex;
+			flex-direction: column;
+			gap: var(--theme-drawer-gap);
 		}
 
-		> form[method="dialog"] {
-			@extend %p-form-actions;
+		> .menu-header {
+			@extend %p-toolbar;
+			justify-content: space-between;
 			position: absolute;
 			inset-block-start: 0;
 			inset-inline: 0;
 			z-index: 1;
 			margin: 0;
-			--theme-action-white-space: nowrap;
-			--theme-actions-direction: row;
-			--theme-actions-compact-direction: row;
-			--theme-actions-align: space-between;
-			--theme-actions-align-items: center;
-			padding: var(--theme-space-4) 1.5rem;
+			padding: var(--theme-space-4) var(--theme-space-6);
 
 			&::before {
 				content: "api.horse";
 				margin-top: -0.5rem;
 				padding: var(--theme-space-2) 0 var(--theme-space-2) 3rem;
 				background: url("/asset/horse-face.png") 0 center / 2rem no-repeat;
-				font-weight: 700;
+				font-weight: var(--theme-label-weight);
 			}
 
-			> button { inline-size: var(--request-menu-toggle-width); }
+			> button {
+				--theme-button-padding-inline: var(--theme-space-2);
+				inline-size: var(--request-menu-toggle-width);
+				white-space: nowrap;
+			}
 		}
 
 		.top-actions {
-			@extend %p-form-actions;
-			--theme-actions-direction: row;
-			--theme-actions-compact-direction: row;
-			--theme-actions-wrap: nowrap;
-			--theme-action-white-space: nowrap;
+			@extend %p-toolbar;
+			--theme-toolbar-gap: var(--theme-space-2);
+			flex-wrap: nowrap;
+			justify-content: flex-end;
 			--theme-button-padding-inline: var(--theme-space-2);
 			margin: 0;
 
-			> button { flex: 1 1 0; }
+			> button { flex: 1 1 auto; }
 			> button.positive { @extend %o-button-primary; }
 
 			> a {
@@ -76,19 +85,11 @@ request-topbar {
 		.collections {
 			display: grid;
 			gap: var(--theme-space-3);
-			// DomTemplate removes the list template when there are no persisted
-			// collections. There is then nothing meaningful to switch to.
-			&:not(:has(option)) { display: none; }
 
 			> label {
 				@extend %o-form-field;
 				> span {
-					position: absolute;
-					inline-size: 1px;
-					block-size: 1px;
-					overflow: hidden;
-					clip-path: inset(50%);
-					white-space: nowrap;
+					@extend %d-visually-hidden;
 				}
 			}
 
@@ -104,39 +105,6 @@ request-topbar {
 
 		&:not(.shared) .shared-show-only { display: none; }
 		&.shared button:not(.shared-show) { display: none; }
-
-		&:modal {
-			background: var(--theme-color-surface-disabled);
-			padding-block-start: max(
-				calc(var(--theme-space-4) + 44px + var(--theme-space-4)),
-				env(safe-area-inset-top)
-			);
-
-			&:not(:has(option)) {
-				min-block-size: var(--request-header-height);
-				block-size: var(--request-header-height);
-			}
-		}
-	}
-
-	> dialog:not(#mobileMenu) {
-		@extend %o-dialog;
-
-		> form {
-			@extend %p-form-fields;
-		}
-
-		.actions {
-			@extend %p-form-actions;
-		}
-
-		button.positive { @extend %o-button-primary; }
-		button.negative { @extend %o-button-danger; }
-
-		.important {
-			padding-block-start: var(--theme-space-4);
-			border-block-start: var(--theme-border-width) solid var(--theme-color-border);
-		}
 	}
 
 	.share-link {
@@ -145,52 +113,54 @@ request-topbar {
 		> button {
 			@extend %o-icon-button;
 			align-self: flex-end;
+
+			// Keep the tooltip inside the popover at the end of the field row.
+			> span {
+				inset-inline: auto 0;
+				translate: none;
+			}
 		}
 	}
 
 	@media (min-width: flair.$break-shell) {
-		//&::before {
-		//	content: "";
-		//	position: absolute;
-		//	inset-block-start: 0;
-		//	inset-inline-end: 0;
-		//	inline-size: var(--theme-drawer-width, 22rem);
-		//	block-size: 8rem;
-		//	background: var(--theme-color-surface-disabled);
-		//	pointer-events: none;
-		//}
-
 		> #mobileMenuToggle { display: none; }
 
 		> #mobileMenu {
-			display: grid;
-			&[open]:not(:modal) { position: absolute; }
-			// Reset the browser's `dialog { inset: 0 }` rule before pinning this
-			// non-modal desktop presentation to the page edge.
+			display: flex;
+			flex-direction: column;
+			gap: var(--theme-drawer-gap);
+			position: absolute;
 			inset-block: 0 auto;
 			inset-inline: auto 0;
-			inline-size: var(--theme-drawer-width, 22rem);
+			inline-size: var(--theme-sidebar-width);
 			min-block-size: 0;
 			block-size: auto;
 			max-block-size: none;
 			overflow: visible;
-			padding: var(--theme-space-4);
-			border: 0;
-			border-radius: 0;
-			background: transparent;
+			padding-block-start: var(--theme-space-4);
+			--theme-surface-background: transparent;
 
-			> form[method="dialog"] { display: none; }
+			> .menu-header { display: none; }
 
 			.top-actions {
 				inline-size: 100%;
 				--theme-button-padding-inline: var(--theme-space-3);
 				> button { flex: 0 1 auto; }
+				> button.positive { flex-grow: 1; }
 			}
 
 			.collections {
 				inline-size: 100%;
 
 				> .actions { display: none; }
+
+				select.single {
+					--theme-control-background: transparent;
+					--theme-border-width: 0px;
+					appearance: none;
+					text-align: end;
+					font-weight: var(--theme-label-weight);
+				}
 			}
 		}
 	}

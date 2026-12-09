@@ -3,10 +3,10 @@ namespace App\Http;
 
 use App\Request\RequestEntity;
 use App\Response\ResponseEntity;
-use Gt\Http\ArrayBuffer;
-use Gt\Fetch\Http;
-use Gt\Http\Response;
-use Gt\Http\Uri;
+use GT\Http\ArrayBuffer;
+use GT\Fetch\Http;
+use GT\Http\Response;
+use GT\Http\Uri;
 use Psr\Http\Message\UriInterface;
 
 class FetchHandler {
@@ -102,6 +102,7 @@ class FetchHandler {
 			CURLOPT_FOLLOWLOCATION => true,
 			CURLOPT_HEADER => false,
 			CURLOPT_CONNECTTIMEOUT => self::CONNECT_TIMEOUT_SECONDS,
+			// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
 			CURLOPT_HEADERFUNCTION => function(
 				$curlHandle,
 				string $rawHeader,
@@ -136,12 +137,10 @@ class FetchHandler {
 			CURLOPT_LOW_SPEED_TIME => self::LOW_SPEED_TIME_SECONDS,
 			CURLOPT_MAXREDIRS => self::MAX_REDIRECTS,
 			CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+			// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
 			CURLOPT_PREREQFUNCTION => function(
 				$curlHandle,
 				string $connectedIpAddress,
-				string $localIpAddress,
-				int $connectedPort,
-				int $localPort,
 			)use(&$networkTargetError, $allowedTestIpAddress):int {
 				try {
 					if($connectedIpAddress !== $allowedTestIpAddress) {
@@ -158,6 +157,7 @@ class FetchHandler {
 			CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
 			CURLOPT_TIMEOUT => self::REQUEST_TIMEOUT_SECONDS,
 			CURLOPT_USERAGENT => Http::USER_AGENT,
+			// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
 			CURLOPT_WRITEFUNCTION => function(
 				$curlHandle,
 				string $content,

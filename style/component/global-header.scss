@@ -1,7 +1,9 @@
-@use "../../../../BrightFlair/flair/style/flair";
+@use "../../node_modules/flair/style/lib/flair";
 
 global-header {
 	@include flair.icon($prefix: "> header ");
+	--app-header-height: 100px;
+	--app-theme-toggle-offset: 10rem;
 	display: block;
 	border-block-end: var(--theme-border-width) solid var(--theme-color-border);
 	background: var(--theme-color-surface-disabled);
@@ -11,14 +13,14 @@ global-header {
 		> h1 {
 			margin: 0;
 			font: inherit;
-			font-weight: 700;
+			font-weight: var(--theme-label-weight);
 			> a {
 				display: flex;
 				align-items: center;
 				gap: var(--theme-space-2);
 				inline-size: 50%;
 				block-size: 4.5rem;
-				padding-inline-start: 1.5rem;
+				padding-inline-start: var(--theme-space-6);
 				color: var(--theme-color-text);
 				text-decoration: none;
 				&::before {
@@ -33,17 +35,19 @@ global-header {
 		.theme-toggle {
 			@extend %o-icon-button;
 			--theme-icon-size: 1rem;
-			--theme-button-padding-block: var(--theme-space-2);
 			position: absolute;
 			inset-block-start: 1.25rem;
-			inset-inline-start: 10rem;
-			min-block-size: 2rem;
-			inline-size: 2rem;
-			padding: 0;
+			inset-inline-start: var(--app-theme-toggle-offset);
+			--theme-button-min-height: var(--theme-space-8);
+			--theme-button-min-width: var(--theme-space-8);
+			--theme-button-padding-block: 0px;
+			--theme-button-padding-inline: 0px;
+			inline-size: var(--theme-space-8);
 		}
 
 		> nav {
 			@extend %p-page-tabs;
+			--theme-tab-border-gap: 0px;
 			> ul {
 				margin-inline: var(--theme-space-4);
 			}
@@ -52,5 +56,37 @@ global-header {
 				align-items: center;
 			}
 		}
+
+		@media (min-width: flair.$break-nav) {
+			display: grid;
+			grid-template-columns: var(--app-theme-toggle-offset) auto minmax(0, 1fr);
+			grid-template-rows: minmax(0, 1fr) auto;
+			block-size: calc(var(--app-header-height) - var(--theme-border-width));
+
+			> h1 {
+				grid-area: 1 / 1 / 2 / -1;
+				min-block-size: 0;
+				> a { block-size: 100%; }
+			}
+
+			.theme-toggle {
+				grid-area: 1 / 2;
+				position: static;
+				align-self: center;
+			}
+
+			> nav {
+				grid-area: 2 / 1 / 3 / -1;
+				min-inline-size: 0;
+			}
+		}
+	}
+
+	> details {
+		@extend %o-disclosure;
+		--theme-disclosure-padding: var(--theme-space-4);
+		margin: var(--theme-space-4);
+
+		> p { margin: var(--theme-space-4); }
 	}
 }

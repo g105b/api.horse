@@ -1,7 +1,7 @@
 <?php
 namespace App\Request\Collection;
 
-use Gt\Http\Uri;
+use GT\Http\Uri;
 
 /** TODO: This is obsolete now the Collection is a RequestCollection. */
 enum CollectionMode {
