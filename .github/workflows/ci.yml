@@ -36,7 +36,8 @@ jobs:
           version: "2"
           php_version: ${{ matrix.php }}
           php_extensions: curl dom mbstring pcntl
-          args: --prefer-dist
+          # Test PHP 8.6 despite dependencies' PHP upper bounds; retain other platform checks.
+          args: --prefer-dist ${{ matrix.php == '8.6' && '--ignore-platform-req=php+' || '' }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
