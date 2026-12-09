@@ -13,7 +13,7 @@
 		<button class="positive" type="button" popovertarget="newModal"><span>New collection</span></button>
 	</div>
 
-	<form method="post" class="collections" data-flux="update-inner">
+	<form method="post" class="collections" data-flux="update-inner" data-bind:remove="?!hasNamedCollections">
 		<label>
 			<span>Switch collections</span>
 

@@ -24,12 +24,20 @@ function go(
 	$binder->bindKeyValue("shared", !($collectionRepository instanceof PrivateCollectionRepository));
 
 	if($collectionRepository instanceof PrivateCollectionRepository) {
-		$numCollections = $binder->bindList($collectionRepository->retrieveAll());
+		$collectionList = $collectionRepository->retrieveAll();
 	}
 	else {
 		$current = $collectionRepository->retrieve($collectionId);
-		$numCollections = $binder->bindList([$current]);
+		$collectionList = $current ? [$current] : [];
 	}
+
+	$numCollections = $binder->bindList($collectionList);
+	$hasNamedCollections = array_any(
+		$collectionList,
+		fn(CollectionEntity $item) => trim($item->name) !== ""
+			&& $item->name !== CollectionRepository::DEFAULT_COLLECTION_NAME,
+	);
+	$binder->bindKeyValue("hasNamedCollections", $hasNamedCollections);
 
 	if($numCollections === 1) {
 		$binder->bindKeyValue("single", true);
