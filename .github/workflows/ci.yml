@@ -35,7 +35,7 @@ jobs:
         with:
           version: "2"
           php_version: ${{ matrix.php }}
-          php_extensions: curl dom mbstring
+          php_extensions: curl dom mbstring pcntl
           args: --prefer-dist
 
       - name: Set up Node.js
