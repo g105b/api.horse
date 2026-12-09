@@ -4,8 +4,8 @@ namespace App\Response;
 use App\Http\HeaderEntity;
 use App\Request\RequestEntity;
 use App\Request\SecretEntity;
-use Gt\DomTemplate\BindGetter;
-use Gt\Ulid\Ulid;
+use GT\DomTemplate\BindGetter;
+use GT\Ulid\Ulid;
 
 class ResponseEntity {
 	public readonly string $id;
@@ -157,7 +157,10 @@ class ResponseEntity {
 
 		usort(
 			$secretList,
-			fn(SecretEntity $a, SecretEntity $b) => strlen($b->getSecretValue()) <=> strlen($a->getSecretValue()),
+			fn(SecretEntity $a, SecretEntity $b)
+			=> strlen(
+				$b->getSecretValue()) <=> strlen($a->getSecretValue()
+			),
 		);
 
 		$clone = clone($this);
@@ -198,7 +201,10 @@ class ResponseEntity {
 			$this->millisecondsWaiting = 0;
 		}
 
-		$this->millisecondsReceiving = round(microtime(true) - $this->initTimestamp - $this->millisecondsWaiting, 2);
+		$this->millisecondsReceiving = round(
+			microtime(true) - $this->initTimestamp - $this->millisecondsWaiting,
+			2,
+		);
 		$this->bytes = $bytes;
 	}
 

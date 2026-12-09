@@ -1,7 +1,7 @@
 <?php
 namespace App\Request;
 
-use Gt\Ulid\Ulid;
+use GT\Ulid\Ulid;
 
 abstract class BodyEntityForm extends BodyEntity {
 	public function addBodyParameter(string $key = "", string $value = ""):void {

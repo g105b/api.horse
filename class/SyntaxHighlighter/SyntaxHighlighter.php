@@ -1,7 +1,7 @@
 <?php
 namespace App\SyntaxHighlighter;
 
-use Gt\Dom\Element;
+use GT\Dom\Element;
 
 abstract class SyntaxHighlighter {
 	const CONTENT_TYPE_CLASS_MAP = [

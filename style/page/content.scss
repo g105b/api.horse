@@ -1,0 +1,92 @@
+@use "../../node_modules/flair/style/lib/flair";
+
+body > main > section:has(> article.panel),
+body > section:has(> article.panel) {
+	@extend %l-page-frame;
+	@extend %p-stack;
+	--theme-page-margin: 0;
+	--theme-page-width: none;
+	--theme-page-padding-block: 0px;
+	--theme-page-gutter: var(--theme-space-4);
+	--theme-prose-measure: 46rem;
+	--theme-stack-gap: var(--theme-space-6);
+	padding-block-end: 8rem;
+
+	> article.panel {
+		@extend %p-prose;
+		@extend %o-panel;
+		--theme-surface-padding: 0px;
+		--theme-surface-border-width: 0px;
+		--theme-surface-background: transparent;
+		--theme-surface-shadow: none;
+		--theme-text-leading: 1.5;
+		inline-size: 100%;
+		max-inline-size: var(--theme-prose-measure);
+
+		> :first-child {
+			padding-block-start: var(--theme-space-4);
+		}
+
+		@media (min-width: flair.$break-wide) {
+			max-inline-size: min(var(--theme-prose-measure), calc(50vw - var(--theme-space-8)));
+		}
+
+		pre {
+			@extend %o-code-block;
+		}
+
+		table {
+			@extend %o-table;
+		}
+
+		form {
+			@extend %p-form-fields;
+			margin-block-start: var(--theme-space-8);
+
+			> label:not(:has(input[type="checkbox"])) {
+				@extend %o-form-field;
+			}
+
+			> label:has(input[type="checkbox"]) {
+				@extend %o-choice-field;
+			}
+
+			> .actions {
+				@extend %p-form-actions;
+
+				> button {
+					@extend %o-button-primary;
+				}
+			}
+		}
+	}
+}
+
+body.uri--mailing-list {
+	article.thanks {
+		@extend %o-notice-success;
+	}
+
+	p.feature {
+		@extend %o-notice-warning;
+	}
+}
+
+body.uri--sponsor p.sponsor {
+	display: flex;
+	justify-content: center;
+	margin-block: calc(var(--theme-space-8) * 2);
+
+	@include flair.icon;
+
+	> a {
+		@extend %o-button;
+		--theme-button-background: color-mix(in srgb, var(--theme-color-surface-disabled) 90%, var(--app-sponsor-color));
+		--theme-button-text: color-mix(in srgb, var(--theme-color-text) 50%, var(--app-sponsor-color));
+		--theme-button-border: color-mix(in srgb, var(--theme-color-border) 50%, var(--app-sponsor-color));
+		--theme-focus-color: var(--app-sponsor-color);
+		--theme-button-padding-inline: var(--theme-space-2);
+		--theme-button-font-size: var(--theme-heading-2);
+		inline-size: min(100%, 12rem);
+	}
+}

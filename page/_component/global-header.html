@@ -7,43 +7,40 @@
 		</a>
 	</h1>
 
-	<button type="button" class="theme-toggle" data-theme-toggle data-theme-mode="system">
+	<button type="button" class="theme-toggle" data-theme-toggle data-theme-mode="system" data-icon="device-desktop">
 		<span class="theme-toggle-label">System</span>
 	</button>
 
-	<menu>
+	<nav aria-label="Primary">
+		<ul>
 		<li>
-			<a href="/request/{{shareId}}/">Request</a>
+			<a href="/request/{{shareId}}/" data-icon="upload">Request</a>
 		</li>
 		<li>
-			<a href="/webhook/{{shareId}}/">Webhook</a>
+			<a href="/webhook/{{shareId}}/" data-icon="webhook">Webhook</a>
 		</li>
 		<li>
-			<a href="/gateway/{{shareId}}/">Gateway</a>
+			<a href="/gateway/{{shareId}}/" data-icon="server">Gateway</a>
 		</li>
 		<li>
-			<a href="/sponsor/">Sponsor</a>
+			<a href="/sponsor/" data-icon="heart">Sponsor</a>
 		</li>
 		<li>
-			<a href="/readme/">Readme</a>
+			<a href="/readme/" data-icon="book">Readme</a>
 		</li>
 		<li>
-			<a href="/mailing-list/">Mailing list</a>
+			<a href="/mailing-list/" data-icon="mail">Mailing list</a>
 		</li>
 		<li>
-			<a href="https://github.com/g105b/api.horse" target="_blank">GitHub</a>
+			<a href="https://github.com/g105b/api.horse" target="_blank" data-icon="mark-github" data-icon-end="link-external">GitHub</a>
 		</li>
-	</menu>
+		</ul>
+	</nav>
 </header>
 
-<dialog id="sharedReadOnlyDialog" data-flux="update-outer" data-dialog="auto-modal">
-	<form method="dialog">
-		<h1>Read-only shared link</h1>
-		<p>You're trying to make changes to a collection you don't own.</p>
-		<p>You were shared this link as a read-only view into someone else's API collection.</p>
-		<p>To make changes, you must fork it first.</p>
-		<div class="actions important">
-			<button class="positive" autofocus>OK</button>
-		</div>
-	</form>
-</dialog>
+<details id="sharedReadOnlyDialog" data-flux="update-outer" hidden open>
+	<summary>Read-only shared link</summary>
+	<p>You're trying to make changes to a collection you don't own.</p>
+	<p>You were shared this link as a read-only view into someone else's API collection.</p>
+	<p>To make changes, you must fork it first.</p>
+</details>

@@ -1,12 +1,20 @@
 <?php
 namespace App\SyntaxHighlighter;
 
-use Gt\Dom\DocumentFragment;
-use Gt\Dom\Element;
+use GT\Dom\DocumentFragment;
+use GT\Dom\Element;
 use Gt\Logger\Log;
 
-class JsonSyntaxHighlighter extends SyntaxHighlighter{
+class JsonSyntaxHighlighter extends SyntaxHighlighter {
 	public function format(Element $element, string $rawBody):void {
+		if($element->classList->contains("syntax-highlight")) {
+			$syntaxHighlightElement = $element;
+		}
+		else {
+			$syntaxHighlightElement = $element->querySelector(".syntax-highlight");
+		}
+		$syntaxHighlightElement->dataset->set("language", "JSON");
+
 		$id = $element->dataset->get("id");
 		$cacheFile = $id ? "data/html-cache/response-formatted/$id.html" : null;
 		if($cacheFile && file_exists($cacheFile)) {
@@ -17,13 +25,6 @@ class JsonSyntaxHighlighter extends SyntaxHighlighter{
 
 		$document = $element->ownerDocument;
 
-		if($element->classList->contains("syntax-highlight")) {
-			$syntaxHighlightElement = $element;
-		}
-		else {
-			$syntaxHighlightElement = $element->querySelector(".syntax-highlight");
-		}
-
 		$json = json_decode($rawBody, true);
 		if($jsonError = json_last_error()) {
 			Log::info("Error decoding JSON (error $jsonError) - " . json_last_error_msg());
@@ -33,9 +34,11 @@ class JsonSyntaxHighlighter extends SyntaxHighlighter{
 		$fragment = $document->createDocumentFragment();
 		$this->output($json, $fragment);
 		$syntaxHighlightElement->innerHTML = "";
-		if($fragment->childNodes->length > 0) {
-			$appended = $syntaxHighlightElement->appendChild($fragment);
+		$appended = $fragment->firstElementChild;
+		if($appended instanceof Element) {
+			$syntaxHighlightElement->append($fragment);
 			$appended->classList->add("syntax-highlighter", "syntax-highlighter-json");
+			$appended->dataset->set("syntaxViewport", "");
 		}
 
 		$html = $element->innerHTML;
@@ -48,6 +51,7 @@ class JsonSyntaxHighlighter extends SyntaxHighlighter{
 		}
 	}
 
+	/** @param null|int|bool|float|string|array<array-key, mixed> $json */
 	private function output(
 		null|int|bool|float|string|array $json,
 		Element|DocumentFragment $outputTo,
@@ -92,6 +96,7 @@ class JsonSyntaxHighlighter extends SyntaxHighlighter{
 		$appendTo->appendChild($valueElement);
 	}
 
+	/** @param array<array-key, mixed> $data */
 	private function outputDataStructure(
 		array $data,
 		DocumentFragment|Element $appendTo,
@@ -118,7 +123,11 @@ class JsonSyntaxHighlighter extends SyntaxHighlighter{
 		$openingBracketCharacter = array_is_list($data) ? "[" : "{";
 		$openingBracketEl = $document->createElement("span");
 		$openingBracketEl->textContent = str_repeat("\t", $nestingLevel) . $openingBracketCharacter;
-		$openingBracketEl->classList->add("syntax", "syntax-array-bracket", "syntax-array-bracket-opening");
+		$openingBracketEl->classList->add(
+			"syntax",
+			"syntax-array-bracket",
+			"syntax-array-bracket-opening",
+		);
 		$expandedOpeningBracketEl = $openingBracketEl->cloneNode(true);
 		$expandedEl->appendChild($expandedOpeningBracketEl);
 		$summaryEl->appendChild($openingBracketEl);
@@ -174,7 +183,11 @@ class JsonSyntaxHighlighter extends SyntaxHighlighter{
 		$closingBracketCharacter = array_is_list($data) ? "]" : "}";
 		$closingBracketEl = $document->createElement("span");
 		$closingBracketEl->textContent = str_repeat("\t", $nestingLevel) . $closingBracketCharacter;
-		$closingBracketEl->classList->add("syntax", "syntax-array-bracket", "syntax-array-bracket-closing");
+		$closingBracketEl->classList->add(
+			"syntax",
+			"syntax-array-bracket",
+			"syntax-array-bracket-closing",
+		);
 		$summaryEl->appendChild($closingBracketEl);
 		$expandedClosingBracketEl = $closingBracketEl->cloneNode(true);
 		$expandedEl->appendChild($expandedClosingBracketEl);

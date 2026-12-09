@@ -45,15 +45,16 @@ class SecretRepository extends Repository {
 		return $secretArray;
 	}
 
+	/** @param array<string, string> $secretAssocData */
 	private function write(array $secretAssocData):void {
 		if(!is_dir(dirname($this->secretIniFile))) {
 			mkdir(dirname($this->secretIniFile), recursive: true);
 		}
-		$fh = fopen($this->secretIniFile, "w");
+		$fileHandle = fopen($this->secretIniFile, "w");
 		foreach($secretAssocData as $key => $value) {
 			$escapedValue = str_replace('"', '\"', $value);
-			fwrite($fh, "$key=\"$escapedValue\"\n");
+			fwrite($fileHandle, "$key=\"$escapedValue\"\n");
 		}
-		fclose($fh);
+		fclose($fileHandle);
 	}
 }

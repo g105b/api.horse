@@ -1,5 +1,78 @@
-@use "../decoration/sidebar" as *;
+@use "../../node_modules/flair/style/lib/flair";
+
+main:has(> request-sidebar) {
+	@extend %l-workspace;
+	--theme-sidebar-width: 24rem;
+	--theme-workspace-gap: var(--theme-space-8);
+	--theme-workspace-panel: 24rem;
+	--theme-workspace-panel-max: 46rem;
+	--theme-workspace-padding: 0 var(--theme-space-4) var(--theme-space-4);
+
+	> request-topbar {
+		display: block;
+		block-size: 0;
+	}
+
+	@media (min-width: flair.$break-wide) {
+		// A single working panel keeps the same column width as a pair.
+		--theme-workspace-panel-max: min(46rem, calc((100% - var(--theme-workspace-gap)) / 2));
+	}
+
+	@media (min-width: flair.$break-shell) {
+		> request-sidebar {
+			flex: 0 0 var(--theme-sidebar-width);
+		}
+	}
+}
 
 request-sidebar {
-	@extend %d-sidebar;
+	@extend %p-side-navigation;
+	@extend %p-side-navigation-icons;
+	@include flair.icon;
+	// Match the primary tabs: outer gutter + link margin + inner padding.
+	--theme-side-nav-link-margin: 0 var(--theme-space-4);
+	--theme-nav-padding-inline: var(--theme-space-4);
+	--theme-side-nav-separator-width: calc(100% - var(--theme-space-4));
+	display: block;
+
+	> menu > li {
+		@extend %p-row-actions;
+
+		> a {
+			min-inline-size: 0;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		> form[data-row-actions] {
+			position: absolute;
+			inset-block: var(--theme-space-2);
+			inset-inline-end: var(--theme-space-6);
+
+			label { margin: 0; }
+			.drag-handle {
+				@extend %p-icon;
+				--theme-icon: url("/asset/icon/grip-horizontal.svg");
+				--theme-icon-gap: 0px;
+				--theme-icon-opacity: 0.65;
+				display: flex;
+				align-items: center;
+				inline-size: var(--theme-space-8);
+				block-size: 100%;
+				cursor: grab;
+				&:hover, &:focus-visible { --theme-icon-opacity: 1; }
+				&:active { cursor: grabbing; }
+			}
+			input, button {
+				inline-size: var(--theme-space-12);
+				block-size: 100%;
+				padding: 0;
+			}
+		}
+	}
+
+	.flux-drag-order-dragging {
+		@extend %d-state-dragging;
+	}
 }

@@ -1,7 +1,7 @@
 <?php
 namespace App;
 
-use Gt\Http\Uri;
+use GT\Http\Uri;
 use Stringable;
 
 readonly class UnauthorisedUri implements Stringable {

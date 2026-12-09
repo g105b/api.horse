@@ -1,7 +1,7 @@
 <?php
 namespace App;
 
-use Gt\Ulid\Ulid;
+use GT\Ulid\Ulid;
 use Stringable;
 
 class ShareId implements Stringable {

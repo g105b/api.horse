@@ -15,7 +15,7 @@ class HeaderEntity implements Stringable {
 		$this->key = $key;
 		$fullValue = array_shift($keyValueList);
 
-		while(count($keyValueList) >= 2) {
+		for($remaining = count($keyValueList); $remaining >= 2; $remaining -= 2) {
 			$key = array_shift($keyValueList);
 			$value = array_shift($keyValueList);
 

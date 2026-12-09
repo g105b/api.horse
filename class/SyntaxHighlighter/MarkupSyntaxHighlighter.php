@@ -8,24 +8,28 @@ use DOMElement;
 use DOMNode;
 use DOMProcessingInstruction;
 use DOMText;
-use Gt\Dom\DocumentFragment;
-use Gt\Dom\Element as HtmlElement;
+use GT\Dom\DocumentFragment;
+use GT\Dom\Element as HtmlElement;
 
 abstract class MarkupSyntaxHighlighter extends SyntaxHighlighter {
 	public function format(HtmlElement $element, string $rawBody):void {
+		if($element->classList->contains("syntax-highlight")) {
+			$syntaxHighlightElement = $element;
+		}
+		else {
+			$syntaxHighlightElement = $element->querySelector(".syntax-highlight");
+		}
+
+		$className = $this->getSyntaxHighlighterClassName();
+		$language = strtoupper(str_replace("syntax-highlighter-", "", $className));
+		$syntaxHighlightElement->dataset->set("language", $language);
+
 		$id = $element->dataset->get("id");
 		$cacheFile = $id ? "data/html-cache/response-formatted/$id.html" : null;
 		if($cacheFile && file_exists($cacheFile)) {
 			$html = file_get_contents($cacheFile);
 			$element->innerHTML = $html;
 			return;
-		}
-
-		if($element->classList->contains("syntax-highlight")) {
-			$syntaxHighlightElement = $element;
-		}
-		else {
-			$syntaxHighlightElement = $element->querySelector(".syntax-highlight");
 		}
 
 		$parsedNodeList = $this->parse($rawBody);
@@ -36,7 +40,8 @@ abstract class MarkupSyntaxHighlighter extends SyntaxHighlighter {
 		$document = $element->ownerDocument;
 		$fragment = $document->createDocumentFragment();
 		$wrapper = $document->createElement("div");
-		$wrapper->classList->add("syntax-highlighter", $this->getSyntaxHighlighterClassName());
+		$wrapper->classList->add("syntax-highlighter", $className);
+		$wrapper->dataset->set("syntaxViewport", "");
 		$fragment->appendChild($wrapper);
 		$this->renderNodeList($parsedNodeList, $wrapper);
 
@@ -45,7 +50,7 @@ abstract class MarkupSyntaxHighlighter extends SyntaxHighlighter {
 		}
 
 		$syntaxHighlightElement->innerHTML = "";
-		$syntaxHighlightElement->appendChild($fragment);
+		$syntaxHighlightElement->append($fragment);
 
 		$html = $element->innerHTML;
 		if($cacheFile) {
@@ -77,28 +82,28 @@ abstract class MarkupSyntaxHighlighter extends SyntaxHighlighter {
 		HtmlElement|DocumentFragment $appendTo,
 		int $nestingLevel,
 	):void {
-		switch($node->nodeType) {
-		case XML_ELEMENT_NODE:
+		switch(true) {
+		case $node instanceof DOMElement:
 			$this->renderElementNode($node, $appendTo, $nestingLevel);
 			break;
 
-		case XML_TEXT_NODE:
+		case $node instanceof DOMText && !$node instanceof DOMCdataSection:
 			$this->renderTextNode($node, $appendTo, $nestingLevel);
 			break;
 
-		case XML_COMMENT_NODE:
+		case $node instanceof DOMComment:
 			$this->renderCommentNode($node, $appendTo, $nestingLevel);
 			break;
 
-		case XML_CDATA_SECTION_NODE:
+		case $node instanceof DOMCdataSection:
 			$this->renderCdataNode($node, $appendTo, $nestingLevel);
 			break;
 
-		case XML_PI_NODE:
+		case $node instanceof DOMProcessingInstruction:
 			$this->renderProcessingInstructionNode($node, $appendTo, $nestingLevel);
 			break;
 
-		case XML_DOCUMENT_TYPE_NODE:
+		case $node instanceof DOMDocumentType:
 			$this->renderDocumentTypeNode($node, $appendTo, $nestingLevel);
 			break;
 		}
@@ -136,7 +141,12 @@ abstract class MarkupSyntaxHighlighter extends SyntaxHighlighter {
 		$this->appendClosingTag($summaryElement, $node);
 
 		$expandedElement = $document->createElement("div");
-		$expandedElement->classList->add("data-structure", "nested", "nested-$nestingLevel", "data-structure-markup");
+		$expandedElement->classList->add(
+			"data-structure",
+			"nested",
+			"nested-$nestingLevel",
+			"data-structure-markup",
+		);
 		$detailsElement->appendChild($expandedElement);
 
 		$openingLine = $this->createLine($expandedElement);

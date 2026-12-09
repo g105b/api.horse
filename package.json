@@ -1,7 +1,8 @@
 {
   "dependencies": {
+    "@phpgt/flux": "github:PhpGt/Flux",
     "esbuild": "^0.25.5",
-    "sass": "^1.98.0",
-    "@phpgt/flux": "github:PhpGt/Flux"
+    "flair": "github:PhpGt/Flair#v1.0.1",
+    "sass": "^1.98.0"
   }
 }

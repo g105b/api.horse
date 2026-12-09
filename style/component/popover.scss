@@ -1,0 +1,19 @@
+@use "../../node_modules/flair/style/lib/flair";
+
+[popover] {
+	@extend %o-popover;
+	--theme-popover-width: var(--theme-dialog-width, 32rem);
+	--theme-surface-border-width: var(--theme-border-width);
+	--theme-surface-background: var(--theme-color-surface);
+	--theme-surface-shadow: none;
+	--theme-actions-padding-block-start: 0px;
+
+	> form { @extend %p-form-fields; }
+	.actions { @extend %p-form-actions; }
+	button.positive { @extend %o-button-primary; }
+	button.negative { @extend %o-button-danger; }
+
+	&::backdrop {
+		background: var(--theme-dialog-backdrop, rgb(0 0 0 / 55%));
+	}
+}

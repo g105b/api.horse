@@ -1,8 +1,17 @@
-<h1>Response viewer</h1>
+<header>
+	<h1>Response viewer</h1>
 
-<form method="post" data-flux="update-inner">
-	<button name="do" value="clear" onclick="return confirm('Are you sure you want to clear the response for this request?');">Clear</button>
-</form>
+	<form method="post" data-flux="update-inner">
+		<button type="button" name="do" value="clear" popovertarget="clearResponse">Clear</button>
+		<section id="clearResponse" popover="auto" role="dialog" aria-labelledby="clearResponseTitle">
+			<h2 id="clearResponseTitle">Clear the response for this request?</h2>
+			<div class="actions">
+				<button name="do" value="clear" class="negative">Confirm</button>
+				<button type="button" popovertarget="clearResponse" popovertargetaction="hide">Cancel</button>
+			</div>
+		</section>
+	</form>
+</header>
 
 <ul data-flux="update-inner">
 	<li data-list>

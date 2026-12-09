@@ -3,9 +3,9 @@ namespace App\Request;
 
 use App\ImmutableClone;
 use App\Http\HeaderEntity;
-use Gt\DomTemplate\BindGetter;
-use Gt\Http\Uri;
-use Gt\Ulid\Ulid;
+use GT\DomTemplate\BindGetter;
+use GT\Http\Uri;
+use GT\Ulid\Ulid;
 use Psr\Http\Message\UriInterface;
 
 class RequestEntity {

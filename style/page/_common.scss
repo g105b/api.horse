@@ -1,0 +1,57 @@
+@use "../../node_modules/flair/style/lib/flair";
+
+body {
+	> main {
+		// Reserve the fixed footer's band without measuring content in script.
+		margin-block-end: calc(var(--theme-space-8) * 2);
+	}
+
+	> footer {
+		@extend %p-cluster;
+		--theme-cluster-gap: 0px;
+		flex-direction: column;
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		background-color: var(--theme-color-surface-disabled);
+		border-top: var(--theme-border-width) solid var(--theme-color-border);
+
+		@media (min-width: flair.$break-compact) {
+			--theme-cluster-gap: var(--theme-space-8);
+			flex-direction: row;
+			justify-content: center;
+		}
+
+		>p {
+			margin: 0;
+			text-align: center;
+
+			a {
+				display: block;
+				padding: var(--theme-space-2);
+				font-size: 0.8rem;
+				text-transform: uppercase;
+				text-decoration: none;
+				font-weight: var(--theme-label-weight);
+				color: var(--theme-color-text);
+				opacity: 0.5;
+
+				strong {
+					@extend %o-badge;
+					--theme-badge-padding-block: 0px;
+					--theme-badge-padding-inline: var(--theme-space-1);
+					--theme-badge-line-height: normal;
+					--theme-small-size: inherit;
+					--theme-badge-background: var(--theme-http-id-background, var(--theme-color-muted));
+					--theme-badge-text: var(--theme-http-id-text, var(--theme-color-surface));
+					margin-inline-end: var(--theme-space-2);
+				}
+
+				&:hover {
+					opacity: 1;
+				}
+			}
+		}
+	}
+}

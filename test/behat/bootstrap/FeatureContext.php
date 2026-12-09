@@ -7,6 +7,61 @@ use Behat\MinkExtension\Context\MinkContext;
 use function PHPUnit\Framework\assertEquals;
 
 class FeatureContext extends MinkContext {
+	/** @Then the popover :id should be :state */
+	public function assertPopoverState(string $id, string $state):void {
+		$encodedId = json_encode($id);
+		$isOpen = $this->getSession()->evaluateScript(
+			"document.getElementById($encodedId).matches(':popover-open')",
+		);
+		assertEquals($state === "open", $isOpen);
+		if(getenv("BEHAT_CHROME_SCRIPT_ENABLED") === "false") {
+			assertEquals(false, $this->getSession()->evaluateScript(
+				"document.querySelector('#flux-style') !== null",
+			));
+		}
+	}
+
+	/** @When I press Escape */
+	public function pressEscape():void {
+		$body = $this->getSession()->getPage()->find("css", "body");
+		$body->keyDown(27);
+		$body->keyUp(27);
+	}
+
+	/** @When I click outside the popovers */
+	public function clickOutsidePopovers():void {
+		$this->getSession()->getPage()->find("css", "global-header h1")->click();
+	}
+
+	/** @Given the browser viewport is :width by :height */
+	public function resizeViewport(int $width, int $height):void {
+		$this->getSession()->resizeWindow($width, $height);
+	}
+
+	/** @When I cancel the popover :id */
+	public function cancelPopover(string $id):void {
+		$this->getSession()->getPage()->find("css", "#$id")
+			->findButton("Cancel")->click();
+	}
+
+	/** @Given I fill in the popover :id input :name with :value */
+	public function fillPopoverInput(string $id, string $name, string $value):void {
+		$this->getSession()->getPage()->find("css", "#$id [name='$name']")
+			->setValue($value);
+	}
+
+	/** @When I confirm the popover :id */
+	public function confirmPopover(string $id):void {
+		$this->getSession()->getPage()->find("css", "#$id")
+			->findButton("Confirm")->click();
+		$this->waitForFlux();
+	}
+
+	/** @When I view an unauthorised action warning */
+	public function viewUnauthorisedWarning():void {
+		$this->getSession()->visit($this->getSession()->getCurrentUrl() . "?unauthorised=1");
+	}
+
 	/** @Then the :component input :inputName should contain :value */
 	public function theInputShouldContain(string $componentName, string $inputName, string $value):void {
 		$component = $this->getSession()->getPage()->find("css", $componentName);
@@ -17,7 +72,7 @@ class FeatureContext extends MinkContext {
 			);
 		}
 
-		$field = $component->find("css", "[name='$inputName']");
+		$field = $component->find("css", "[name='$inputName']:not([type='hidden'])");
 		if(!$field) {
 			throw new ExpectationException(
 				"Could not find input '$inputName' in '$componentName'.",
@@ -40,7 +95,7 @@ class FeatureContext extends MinkContext {
 			);
 		}
 
-		$field = $component->find("css", "[name='$inputName']");
+		$field = $component->find("css", "[name='$inputName']:not([type='hidden'])");
 		if(!$field) {
 			throw new ExpectationException(
 				"Could not find input '$inputName' in '$componentName'.",
@@ -169,7 +224,6 @@ class FeatureContext extends MinkContext {
 				);
 			}
 
-			$this->acceptConfirm();
 			$buttonElement->click();
 			$this->waitForFlux();
 			return;
@@ -327,10 +381,6 @@ class FeatureContext extends MinkContext {
 				}
 			})()
 			JS);
-	}
-
-	private function acceptConfirm():void {
-		$this->getSession()->executeScript("window.confirm = function() { return true; }");
 	}
 
 	private function openElement(NodeElement $element):void {

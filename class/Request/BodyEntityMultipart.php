@@ -1,7 +1,7 @@
 <?php
 namespace App\Request;
 use App\Request\BodyEntity;
-use Gt\Ulid\Ulid;
+use GT\Ulid\Ulid;
 
 class BodyEntityMultipart extends BodyEntityForm {
 	const TYPE_STRING = "Multipart";

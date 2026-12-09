@@ -3,7 +3,7 @@ namespace App\Request\Collection;
 
 use App\Repository;
 use App\Slug;
-use Gt\Ulid\Ulid;
+use GT\Ulid\Ulid;
 
 class CollectionRepository extends Repository {
 	const string DEFAULT_COLLECTION_NAME = "Collection 1";
@@ -12,7 +12,7 @@ class CollectionRepository extends Repository {
 	public function __construct(
 		string $shareIdDataDir,
 		protected readonly CollectionMode $mode,
-	){
+	) {
 		parent::__construct("$shareIdDataDir/" . $mode->name);
 	}
 

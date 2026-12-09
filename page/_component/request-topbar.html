@@ -1,16 +1,16 @@
-<button id="mobileMenuToggle" onclick="mobileMenu.showModal()">Collections</button>
+<button id="mobileMenuToggle" type="button" popovertarget="mobileMenu">Collections</button>
 
-<dialog id="mobileMenu" class="no-scroll special" data-bind:class=":shared">
-	<form method="dialog">
-		<button class="shared-show">Close menu</button>
-	</form>
+<div id="mobileMenu" popover="auto" data-bind:class=":shared" aria-label="Collections">
+	<div class="menu-header">
+		<button type="button" class="shared-show" popovertarget="mobileMenu" popovertargetaction="hide">Close menu</button>
+	</div>
 
 	<div class="top-actions">
 		<a href="/" class="shared-show shared-show-only">← Back to your collections</a>
-		<button class="shared-show shared-show-only" onclick="forkModal.showModal()"><span>Fork</span></button>
-		<button class="share shared-hide" onclick="shareModal.showModal()"><span>Share</span></button>
-		<button onclick="editModal.showModal();"><span>Edit</span></button>
-		<button class="positive" onclick="newModal.showModal();"><span>New collection</span></button>
+		<button class="shared-show shared-show-only" type="button" popovertarget="forkModal"><span>Fork</span></button>
+		<button class="share shared-hide" type="button" popovertarget="shareModal" data-icon-end="share"><span>Share</span></button>
+		<button type="button" popovertarget="editModal"><span>Edit</span></button>
+		<button class="positive" type="button" popovertarget="newModal"><span>New collection</span></button>
 	</div>
 
 	<form method="post" class="collections" data-flux="update-inner">
@@ -23,76 +23,84 @@
 		</label>
 
 		<div class="actions">
-			<button name="do" value="change-collection">Change collection</button>
+			<button name="do" value="change-collection" hidden>Change collection</button>
 		</div>
 	</form>
-</dialog>
+</div>
 
-<dialog id="shareModal">
+<section id="shareModal" popover="auto" role="dialog" aria-labelledby="shareModalTitle">
 	<form method="post" data-flux="update-inner">
-		<h1>Share this collection</h1>
+		<h1 id="shareModalTitle">Share this collection</h1>
 
-		<label>
-			<span>Share link</span>
-			<input name="shareLink" data-bind:value="shareLink" readonly />
-			<button class="copy-share-link" formnovalidate><span>Copy</span></button>
-		</label>
+		<div class="share-link">
+			<label>
+				<span>Share link</span>
+				<input name="shareLink" data-bind:value="shareLink" readonly autofocus />
+			</label>
+			<button class="copy-share-link" type="button" data-icon="copy"><span>Copy share link</span></button>
+		</div>
 		<div class="actions">
-			<button name="do" value="close" formnovalidate formmethod="dialog">Close</button>
+			<button class="share-native" type="button" hidden>Share using device</button>
+			<button type="button" popovertarget="shareModal" popovertargetaction="hide">Close</button>
 		</div>
 	</form>
-</dialog>
+</section>
 
-<dialog id="editModal">
+<section id="editModal" popover="auto" role="dialog" aria-labelledby="editModalTitle">
 	<form method="post" data-flux="update-inner">
-		<h1>Edit this collection</h1>
+		<h1 id="editModalTitle">Edit this collection</h1>
 
 		<label>
 			<span>Name</span>
-			<input name="name" data-bind:value="name" placeholder="A friendly name for this collection of requests" required autocomplete="off" />
+			<input name="name" data-bind:value="name" autofocus placeholder="A friendly name for this collection of requests" required autocomplete="off" />
 		</label>
 		<div class="actions">
 			<button name="do" value="rename" class="positive">Rename</button>
-			<button name="do" value="cancel" formnovalidate formmethod="dialog">Cancel</button>
+			<button type="button" popovertarget="editModal" popovertargetaction="hide">Cancel</button>
 		</div>
 
-		<hr />
-
-		<div class="actions important">
-			<button name="do" value="delete" class="negative" data-confirm="Are you sure you want to delete this collection?">Delete this collection</button>
+		<div class="actions">
+			<button type="button" class="negative" popovertarget="deleteCollection">Delete this collection</button>
+			<section id="deleteCollection" popover="auto" role="dialog" aria-labelledby="deleteCollectionTitle">
+				<h2 id="deleteCollectionTitle">Delete this collection?</h2>
+				<div class="actions">
+					<button name="do" value="delete" class="negative">Confirm</button>
+					<button type="button" popovertarget="deleteCollection" popovertargetaction="hide">Cancel</button>
+				</div>
+			</section>
 		</div>
 	</form>
-</dialog>
+</section>
 
-<dialog id="newModal">
+<section id="newModal" popover="auto" role="dialog" aria-labelledby="newModalTitle">
 	<form method="post">
-		<h1>New collection</h1>
+		<h1 id="newModalTitle">New collection</h1>
 
 		<label>
 			<span>Name</span>
-			<input name="name" placeholder="A friendly name for this collection of requests" required autocomplete="off" />
+			<input name="name" autofocus placeholder="A friendly name for this collection of requests" required autocomplete="off" />
 		</label>
 		<div class="actions">
 			<button name="do" value="create" class="positive">Create</button>
-			<button name="do" value="cancel" formnovalidate formmethod="dialog">Cancel</button>
+			<button type="button" popovertarget="newModal" popovertargetaction="hide">Cancel</button>
 		</div>
 	</form>
-</dialog>
+</section>
 
-<dialog id="forkModal">
+<section id="forkModal" popover="auto" role="dialog" aria-labelledby="forkModalTitle">
 	<form method="post">
-		<h1>Fork this collection</h1>
+		<h1 id="forkModalTitle">Fork this collection</h1>
 
 		<p>This collection was made in a different browser session and to edit it, you must fork the collection into your current session.</p>
 		<p>All of the entities will be copied to the new fork, but any secrets will be lost.</p>
 
 		<label>
 			<span>Name</span>
-			<input name="name" placeholder="A friendly name for this collection of requests" required autocomplete="off" data-bind:value="name" />
+			<input name="name" autofocus placeholder="A friendly name for this collection of requests" required autocomplete="off" data-bind:value="name" />
 		</label>
 		<div class="actions">
 			<button name="do" value="fork" class="positive">Fork</button>
-			<button name="do" value="cancel" formnovalidate formmethod="dialog">Cancel</button>
+			<button type="button" popovertarget="forkModal" popovertargetaction="hide">Cancel</button>
 		</div>
 	</form>
-</dialog>
+</section>

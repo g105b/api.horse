@@ -15,6 +15,7 @@
 	</rule>
 
 	<rule ref="rulesets/cleancode.xml">
+		<exclude name="StaticAccess" />
 		<exclude name="BooleanArgumentFlag" />
 		<exclude name="ElseExpression" />
 		<exclude name="IfStatementAssignment" />
@@ -42,7 +43,7 @@
 
 	<rule ref="rulesets/naming.xml/ShortVariable">
 		<properties>
-			<property name="exceptions" value="a,b,i,in" />
+			<property name="exceptions" value="a,b,i,id,in,ip" />
 		</properties>
 	</rule>
 	<rule ref="rulesets/naming.xml/ShortMethodName">
