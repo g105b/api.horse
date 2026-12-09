@@ -2,7 +2,6 @@
 
 global-header {
 	@include flair.icon($prefix: "> header ");
-	--app-header-height: 100px;
 	--app-theme-toggle-offset: 10rem;
 	display: block;
 	border-block-end: var(--theme-border-width) solid var(--theme-color-border);
@@ -61,12 +60,10 @@ global-header {
 			display: grid;
 			grid-template-columns: var(--app-theme-toggle-offset) auto minmax(0, 1fr);
 			grid-template-rows: minmax(0, 1fr) auto;
-			block-size: calc(var(--app-header-height) - var(--theme-border-width));
 
 			> h1 {
 				grid-area: 1 / 1 / 2 / -1;
 				min-block-size: 0;
-				> a { block-size: 100%; }
 			}
 
 			.theme-toggle {
