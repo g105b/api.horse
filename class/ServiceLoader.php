@@ -29,11 +29,15 @@ use GT\WebEngine\Service\DefaultServiceLoader;
  */
 class ServiceLoader extends DefaultServiceLoader {
 	public function loadAuthenticator():Authenticator {
+		$session = $this->container->get(Session::class);
 		return new Authenticator(
 			clientKey: $this->config->getString("authwave.api_key"),
 			currentUriPath: $this->container->get(Uri::class),
 			authwaveHost: $this->config->getString("authwave.host"),
-			session: $this->container->get(Session::class),
+			session: $session,
+			onAuthenticated: static function()use($session):void {
+				$session->set("plausibleLoginPending", true);
+			},
 		);
 	}
 
