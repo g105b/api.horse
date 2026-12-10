@@ -74,7 +74,11 @@ request-topbar {
 			--theme-button-padding-inline: var(--theme-space-2);
 			margin: 0;
 
-			> button { flex: 1 1 auto; }
+			> button {
+				flex: 1 1 auto;
+				// Keep action labels on one line when older Chrome rounds flex widths.
+				white-space: nowrap;
+			}
 			> button.positive { @extend %o-button-primary; }
 
 			> a {

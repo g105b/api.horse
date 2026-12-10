@@ -46,6 +46,9 @@ class FeatureContext extends MinkContext {
 	public function authenticateTestAccount():void {
 		// Seed the Authwave session locally; no test login endpoint is exposed by the app.
 		$id = $this->getSession()->getCookie("GT");
+		// PHP 8.6 warns while loading the upstream handler about PHP 9's future
+		// create_sid() requirement. Limit suppression to that vendor class load.
+		@class_exists(\GT\Session\FileHandler::class);
 		$handler = new \GT\Session\FileHandler();
 		$handler->open(sys_get_temp_dir() . "/phpgt/session", "GT");
 		$store = unserialize($handler->read($id));
