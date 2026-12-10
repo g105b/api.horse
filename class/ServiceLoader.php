@@ -23,6 +23,10 @@ use GT\Routing\Path\DynamicPath;
 use GT\Session\Session;
 use GT\WebEngine\Service\DefaultServiceLoader;
 
+/**
+ * Each public factory is an entry point required by the service container.
+ * @SuppressWarnings("PHPMD.TooManyPublicMethods")
+ */
 class ServiceLoader extends DefaultServiceLoader {
 	public function loadAuthenticator():Authenticator {
 		return new Authenticator(

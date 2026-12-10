@@ -3,7 +3,7 @@ namespace App\SyntaxHighlighter;
 
 use DOMDocument;
 use DOMNode;
-use Gt\Logger\Log;
+use GT\Logger\Log;
 
 class HtmlSyntaxHighlighter extends MarkupSyntaxHighlighter {
 	/** @return null|array<DOMNode> */
