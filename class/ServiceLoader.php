@@ -15,6 +15,7 @@ use App\Request\RequestEntity;
 use App\Request\RequestRepository;
 use App\Request\SecretRepository;
 use App\Response\ResponseRepository;
+use Authwave\Authenticator;
 use GT\Http\ServerInfo;
 use GT\Http\Response;
 use GT\Http\Uri;
@@ -22,8 +23,22 @@ use GT\Routing\Path\DynamicPath;
 use GT\Session\Session;
 use GT\WebEngine\Service\DefaultServiceLoader;
 
+/**
+ * Each public factory is an entry point required by the service container.
+ * @SuppressWarnings("PHPMD.TooManyPublicMethods")
+ */
 class ServiceLoader extends DefaultServiceLoader {
+	public function loadAuthenticator():Authenticator {
+		return new Authenticator(
+			clientKey: $this->config->getString("authwave.api_key"),
+			currentUriPath: $this->container->get(Uri::class),
+			authwaveHost: $this->config->getString("authwave.host"),
+			session: $this->container->get(Session::class),
+		);
+	}
+
 	public function loadShareId():ShareId {
+		$this->synchroniseAccount();
 		$dynamicPath = $this->container->get(DynamicPath::class);
 		if($shareIdString = $dynamicPath->get("share-id")) {
 			$shareId = new ShareId();
@@ -41,6 +56,24 @@ class ServiceLoader extends DefaultServiceLoader {
 		return $shareId;
 	}
 
+	private function synchroniseAccount():void {
+		$session = $this->container->get(Session::class);
+		$authenticator = $this->container->get(Authenticator::class);
+		$email = $authenticator->isLoggedIn() ? $authenticator->getAuthUser()->email : null;
+		if($session->get("accountEmail") === $email) {
+			return;
+		}
+		$anonymousId = $session->get("accountEmail") ? null : $session->get(ShareId::class);
+		if($email !== null) {
+			$session->set(ShareId::class, (new AccountStorage())->authenticate($email, $anonymousId));
+		}
+		else {
+			$session->remove(ShareId::class);
+		}
+		$session->set("accountEmail", $email);
+		$this->container->get(Response::class)->redirect("/request/");
+	}
+
 	public function loadCollectionRepository():CollectionRepository {
 		$shareId = $this->container->get(ShareId::class);
 		$uri = $this->container->get(Uri::class);
@@ -55,6 +88,10 @@ class ServiceLoader extends DefaultServiceLoader {
 					return new PrivateCollectionRepository($dir, $mode);
 				}
 			}
+		}
+
+		if(!$dynamicPath->get("share-id")) {
+			return new PrivateCollectionRepository($dir, $mode);
 		}
 
 		return new CollectionRepository($dir, $mode);

@@ -74,7 +74,11 @@ request-topbar {
 			--theme-button-padding-inline: var(--theme-space-2);
 			margin: 0;
 
-			> button { flex: 1 1 auto; }
+			> button {
+				flex: 1 1 auto;
+				// Keep action labels on one line when older Chrome rounds flex widths.
+				white-space: nowrap;
+			}
 			> button.positive { @extend %o-button-primary; }
 
 			> a {
@@ -104,7 +108,7 @@ request-topbar {
 		}
 
 		&:not(.shared) .shared-show-only { display: none; }
-		&.shared button:not(.shared-show) { display: none; }
+		&.shared .top-actions > button:not(.shared-show) { display: none; }
 	}
 
 	.share-link {
@@ -163,5 +167,39 @@ request-topbar {
 				}
 			}
 		}
+	}
+}
+
+request-topbar #mobileMenu .top-actions > #accountButton {
+	@extend %o-icon-button;
+	--theme-button-padding-inline: var(--theme-button-padding-block, var(--theme-control-padding-block, var(--theme-space-2)));
+	anchor-name: --account-button;
+	flex: 0 0 auto;
+
+	&::before {
+		inline-size: 1lh;
+	}
+
+	> span {
+		display: none;
+	}
+}
+
+#accountPopover {
+	position-anchor: --account-button;
+	inset: auto;
+	top: calc(anchor(bottom) + var(--theme-space-2));
+	right: anchor(right);
+	margin: 0;
+	max-inline-size: calc(100vw - 2rem);
+	--theme-popover-width: 20rem;
+
+	&::backdrop { background: transparent; }
+	p { overflow-wrap: anywhere; }
+
+	button[value="login"],
+	button[value="logout"] {
+		display: flex;
+		margin-inline: auto;
 	}
 }

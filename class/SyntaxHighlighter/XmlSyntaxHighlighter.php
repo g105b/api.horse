@@ -2,7 +2,7 @@
 namespace App\SyntaxHighlighter;
 
 use DOMDocument;
-use Gt\Logger\Log;
+use GT\Logger\Log;
 
 class XmlSyntaxHighlighter extends MarkupSyntaxHighlighter {
 	/** @return null|array<\DOMNode> */

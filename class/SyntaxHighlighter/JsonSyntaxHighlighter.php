@@ -3,7 +3,7 @@ namespace App\SyntaxHighlighter;
 
 use GT\Dom\DocumentFragment;
 use GT\Dom\Element;
-use Gt\Logger\Log;
+use GT\Logger\Log;
 
 class JsonSyntaxHighlighter extends SyntaxHighlighter {
 	public function format(Element $element, string $rawBody):void {

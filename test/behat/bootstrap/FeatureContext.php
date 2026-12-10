@@ -7,6 +7,58 @@ use Behat\MinkExtension\Context\MinkContext;
 use function PHPUnit\Framework\assertEquals;
 
 class FeatureContext extends MinkContext {
+	/** @Then the account popover should be beneath its square button */
+	public function accountPopoverPosition():void {
+		$geometry = $this->getSession()->evaluateScript(<<<'JS'
+			(() => {
+				const button = document.getElementById("accountButton").getBoundingClientRect();
+				const popover = document.getElementById("accountPopover").getBoundingClientRect();
+				return Math.abs(button.width - button.height) < 2
+					&& popover.top >= button.bottom && popover.top < button.bottom + 25;
+			})()
+			JS);
+		assertEquals(true, $geometry);
+	}
+
+	/** @Then the account button should be square and match its neighbours */
+	public function accountButtonSize():void {
+		$this->getSession()->wait(5000, "document.fonts.status === 'loaded'");
+		$geometry = $this->getSession()->evaluateScript(<<<'JS'
+			(() => [...document.querySelectorAll('.top-actions > button')].map(button => {
+				const rect = button.getBoundingClientRect();
+				const style = getComputedStyle(button);
+				const before = getComputedStyle(button, '::before');
+				return { label: button.textContent.trim(), width: rect.width, height: rect.height,
+					lineHeight: style.lineHeight, fontSize: style.fontSize,
+					padding: style.padding, beforeWidth: before.width, beforeHeight: before.height };
+			}))()
+			JS);
+		$account = array_pop($geometry);
+		foreach($geometry as $button) {
+			if($button["height"] > 0) {
+				\PHPUnit\Framework\Assert::assertEqualsWithDelta($button["height"], $account["height"], 0.05, json_encode([$account, $button]));
+			}
+		}
+		\PHPUnit\Framework\Assert::assertEqualsWithDelta($account["height"], $account["width"], 0.05, json_encode($account));
+	}
+
+	/** @Given I authenticate as a test account */
+	public function authenticateTestAccount():void {
+		// Seed the Authwave session locally; no test login endpoint is exposed by the app.
+		$id = $this->getSession()->getCookie("GT");
+		// PHP 8.6 warns while loading the upstream handler about PHP 9's future
+		// create_sid() requirement. Limit suppression to that vendor class load.
+		@class_exists(\GT\Session\FileHandler::class);
+		$handler = new \GT\Session\FileHandler();
+		$handler->open(sys_get_temp_dir() . "/phpgt/session", "GT");
+		$store = unserialize($handler->read($id));
+		$store->set(\Authwave\SessionData::class, new \Authwave\SessionData(
+			data: new \Authwave\ResponseData\UserResponseData("behat-user", \Authwave\Authenticator::FAKE_EMAIL),
+		));
+		$handler->write($id, serialize($store));
+		$this->getSession()->visit($this->locatePath("/request/"));
+	}
+
 	/** @Then the popover :id should be :state */
 	public function assertPopoverState(string $id, string $state):void {
 		$encodedId = json_encode($id);

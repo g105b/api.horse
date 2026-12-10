@@ -45,6 +45,34 @@ class ServiceLoaderTest extends TestCase {
 		self::assertSame($collection, $this->loader($repository, $response)->loadCollectionEntity());
 	}
 
+	public function testExpiredAuthenticationDiscardsAccountOwnership():void {
+		$session = $this->createMock(\GT\Session\Session::class);
+		$session->method("get")->willReturnMap([["accountEmail", "person@example.com"]]);
+		$session->expects(self::once())->method("remove")->with(\App\ShareId::class);
+		$session->expects(self::once())->method("set")->with("accountEmail", null);
+		$auth = $this->createMock(\Authwave\Authenticator::class);
+		$auth->method("isLoggedIn")->willReturn(false);
+		$response = $this->createMock(Response::class);
+		$response->expects(self::once())->method("redirect")->with("/request/")
+			->willThrowException(new RuntimeException("redirect completed"));
+		$container = new Container();
+		$container->set($session, $auth, $response);
+		$this->expectExceptionMessage("redirect completed");
+		(new ServiceLoader(new Config(), $container))->loadShareId();
+	}
+
+	public function testAnonymousSessionKeepsItsShareId():void {
+		$id = new \App\ShareId();
+		$session = $this->createMock(\GT\Session\Session::class);
+		$session->method("get")->willReturnMap([[\App\ShareId::class, $id], ["accountEmail", null]]);
+		$session->expects(self::never())->method("remove");
+		$auth = $this->createMock(\Authwave\Authenticator::class);
+		$auth->method("isLoggedIn")->willReturn(false);
+		$container = new Container();
+		$container->set($session, $auth, new DynamicPath("/request/"));
+		self::assertSame($id, (new ServiceLoader(new Config(), $container))->loadShareId());
+	}
+
 	private function loader(CollectionRepository $repository, Response $response):ServiceLoader {
 		$container = new Container();
 		$container->set($repository, $response, new DynamicPath("/request/test/"));

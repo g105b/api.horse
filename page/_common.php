@@ -1,5 +1,7 @@
 <?php
 use App\ShareId;
+use Authwave\Authenticator;
+use Authwave\AuthUser;
 use Gt\DomTemplate\Binder;
 
 function go(
