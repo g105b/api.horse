@@ -11,7 +11,22 @@
 		<button class="share shared-hide" type="button" popovertarget="shareModal" data-icon-end="share"><span>Share</span></button>
 		<button type="button" popovertarget="editModal"><span>Edit</span></button>
 		<button class="positive" type="button" popovertarget="newModal"><span>New collection</span></button>
+		<button id="accountButton" class="shared-show" type="button" popovertarget="accountPopover" data-icon="user" data-bind:data-icon="accountIcon" aria-label="Account" title="Account"><span>Account</span></button>
 	</div>
+
+<section id="accountPopover" popover="auto" role="dialog" aria-label="Account">
+	<form method="post">
+		<div data-bind:remove="?loggedIn">
+			<p>You are currently not logged in. To save your requests, you need to log in.</p>
+			<button name="do" value="login">Log in</button>
+		</div>
+		<div data-bind:remove="?!loggedIn">
+			<p>You are currently logged in as <strong data-bind:text="accountEmail"></strong>.</p>
+			<button name="do" value="logout">Log out</button>
+		</div>
+	</form>
+</section>
+
 
 	<form method="post" class="collections" data-flux="update-inner" data-bind:remove="?!hasNamedCollections">
 		<label>

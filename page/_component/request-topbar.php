@@ -4,6 +4,7 @@ use App\Request\Collection\CollectionRepository;
 use App\Request\Collection\PrivateCollectionRepository;
 use App\ShareId;
 use App\Slug;
+use Authwave\Authenticator;
 use Gt\DomTemplate\Binder;
 use Gt\Http\Response;
 use Gt\Http\Uri;
@@ -17,7 +18,11 @@ function go(
 	DynamicPath $dynamicPath,
 	Binder $binder,
 	Uri $uri,
+	Authenticator $authenticator,
 ):void {
+	$binder->bindKeyValue("loggedIn", $authenticator->isLoggedIn());
+	$binder->bindKeyValue("accountIcon", $authenticator->isLoggedIn() ? "user-key" : "user");
+	$binder->bindKeyValue("accountEmail", $authenticator->isLoggedIn() ? $authenticator->getAuthUser()->email : "");
 	$shareId = $dynamicPath->get("share-id");
 	$collectionId = $dynamicPath->get("collection-id");
 
@@ -157,4 +162,16 @@ function do_fork(
 	);
 	$targetCollectionRepository->setCurrent($forkedCollection);
 	$response->redirect("/request/$shareId/$forkedCollection->id/_new/");
+}
+
+function do_login(Authenticator $authenticator):void {
+	$authenticator->setReturnUri("/request/");
+	$authenticator->login();
+}
+
+function do_logout(Authenticator $authenticator, Session $session, Response $response):void {
+	$session->remove(ShareId::class);
+	$session->remove("accountEmail");
+	$authenticator->logout("/request/");
+	$response->redirect("/request/");
 }

@@ -5,6 +5,7 @@ use App\Request\Collection\CollectionRepository;
 
 class DataGarbageCollector {
 	private const array RESERVED_DIRECTORY_LIST = [
+		"accounts",
 		"html-cache",
 		"rate-limit",
 		"uploads",
