@@ -85,6 +85,11 @@ trap 'exit 143' TERM
 
 cd "$ROOT_DIR"
 
+# Use a syntactically valid, non-production Authwave key. Authentication is seeded
+# by FeatureContext, so browser tests never need deployment credentials.
+export authwave_api_key="behat_00000000000000000000000000000000"
+export session_cookie_secure=false
+
 export BEHAT_BASE_URL="http://${APP_HOST}:${APP_PORT}"
 EXTERNAL_CHROME_API_URL="${BEHAT_CHROME_API_URL:-}"
 export BEHAT_CHROME_API_URL="${EXTERNAL_CHROME_API_URL:-http://${CHROME_HOST}:${CHROME_PORT}}"
