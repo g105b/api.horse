@@ -25,7 +25,7 @@ class CurlCommandImporter {
 		if(strlen($command) > 1_048_576) {
 			throw new InvalidArgumentException("The cURL command is too large to import.");
 		}
-		$tokens = (new CurlCommandTokenizer())->tokenize($command);
+		$tokens = (new CurlCommandLexer())->split($command);
 		if(array_shift($tokens) !== "curl") {
 			throw new InvalidArgumentException("The command must start with curl.");
 		}
