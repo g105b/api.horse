@@ -342,6 +342,43 @@ class FeatureContext extends MinkContext {
 		assertEquals(true, $this->getSession()->getPage()->find("css", "request-editor [name='method']")->hasAttribute("disabled"));
 	}
 
+	/** @When I submit an unauthorised cURL import */
+	public function submitUnauthorisedCurlImport():void {
+		// Use the visitor's valid CSRF token so this reaches the authorization check.
+		$token = $this->getSession()->getPage()->find("css", "#curlImport [name='csrf-token']")->getValue();
+		$cookie = $this->getSession()->getCookie("GT");
+		$process = proc_open(["curl", "--silent", "--show-error", "--max-time", "5",
+			"--output", "/dev/null", "--write-out", "%{http_code}",
+			"--cookie", "GT=$cookie", "--data-urlencode", "csrf-token=$token",
+			"--data-urlencode", "__component=request-editor", "--data-urlencode", "do=curl-import",
+			"--data-urlencode", "curl-command=curl -X DELETE https://example.com/unauthorised",
+			$this->getSession()->getCurrentUrl()],
+			[["pipe", "r"], ["pipe", "w"], ["pipe", "w"]], $pipes);
+		fclose($pipes[0]);
+		$status = stream_get_contents($pipes[1]);
+		$error = stream_get_contents($pipes[2]);
+		fclose($pipes[1]);
+		fclose($pipes[2]);
+		assertEquals(0, proc_close($process), $error);
+		assertEquals("303", $status);
+		$this->getSession()->visit($this->getSession()->getCurrentUrl());
+		$button = $this->getSession()->getPage()->findButton("Import from cURL command");
+		assertEquals(true, $button->hasAttribute("disabled"));
+	}
+
+	/** @When I paste the following cURL command: */
+	public function pasteCurlCommand(PyStringNode $command):void {
+		$this->getSession()->getPage()->find("css", "#curlImport [name='curl-command']")
+			->setValue($command->getRaw());
+	}
+
+	/** @Then the pasted cURL command should still contain :text */
+	public function assertPastedCurlCommand(string $text):void {
+		\PHPUnit\Framework\Assert::assertStringContainsString($text,
+			$this->getSession()->getPage()->find("css", "#curlImport [name='curl-command']")->getValue(),
+		);
+	}
+
 	/** @When I open the raw HTTP panel */
 	public function openRawHttpPanel():void {
 		$panel = $this->getSession()->getPage()->find("css", "request-editor .message-format")->getParent();

@@ -119,6 +119,15 @@ request-editor {
 		> button { flex-grow: 1; }
 	}
 
+	.curl-output > .actions {
+		@extend %p-form-actions;
+		margin-block-start: var(--theme-space-4);
+	}
+
+	#curlImport form > label {
+		@extend %o-form-field;
+	}
+
 	.message-format {
 		@extend %p-toolbar;
 		--theme-toolbar-gap: var(--theme-space-4);
