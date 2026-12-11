@@ -115,6 +115,16 @@ class RequestEntity {
 		return substr_count($this->getRawMessage(), "\n") + 1;
 	}
 
+	#[BindGetter]
+	public function getCurlCommand():string {
+		return (new CurlCommand())->build($this);
+	}
+
+	#[BindGetter]
+	public function getCurlCommandLines():int {
+		return substr_count($this->getCurlCommand(), "\n") + 1;
+	}
+
 	public function addQueryParameter(
 		string $key = "",
 		?string $value = null,
