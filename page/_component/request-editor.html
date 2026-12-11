@@ -172,11 +172,21 @@
 	</details>
 
 	<details data-flux="update-inner">
-		<summary><h2>Raw HTTP message</h2></summary>
+		<summary><h2>Raw HTTP message / cURL</h2></summary>
+		<div class="message-format">
+			<label><input type="radio" name="message-format" value="message" checked /> Message</label>
+			<label><input type="radio" name="message-format" value="curl" /> cURL</label>
+		</div>
 		<div class="text">
 			<label>
 				<span>Message</span>
-				<textarea name="message" disabled data-bind:html="rawMessage" data-bind:rows="rawMessageLines"></textarea>
+				<textarea name="message" readonly data-bind:html="rawMessage" data-bind:rows="rawMessageLines"></textarea>
+			</label>
+		</div>
+		<div class="text curl-output">
+			<label>
+				<span>cURL</span>
+				<textarea name="curl" readonly data-bind:html="curlCommand" data-bind:rows="curlCommandLines"></textarea>
 			</label>
 		</div>
 	</details>

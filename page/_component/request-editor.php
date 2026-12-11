@@ -38,7 +38,9 @@ function go(
 	elseif(!$requestRepository instanceof PrivateRequestRepository) {
 		$element->querySelector("form.delete")?->remove();
 		foreach($element->querySelectorAll("input, select, textarea, button") as $control) {
-			$control->setAttribute("disabled", "");
+			if($control->getAttribute("name") !== "message-format") {
+				$control->setAttribute("disabled", "");
+			}
 		}
 	}
 

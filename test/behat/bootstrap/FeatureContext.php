@@ -323,6 +323,93 @@ class FeatureContext extends MinkContext {
 		);
 	}
 
+	/** @Given I load a request saved before cURL support */
+	public function loadLegacyRequest():void {
+		$path = parse_url($this->getSession()->getCurrentUrl(), PHP_URL_PATH);
+		assertEquals(1, preg_match('~^/request/([A-Za-z0-9-]+)/([A-Za-z0-9-]+)/~', $path, $matches));
+		$directory = dirname(__DIR__, 3) . "/data/$matches[1]/request/$matches[2]/legacy";
+		mkdir($directory, recursive: true);
+		// Fixed old payload: no constructor or new default fields are involved.
+		file_put_contents("$directory/request.dat", 'O:25:"App\\Request\\RequestEntity":3:{s:2:"id";s:6:"legacy";s:6:"method";s:3:"GET";s:8:"endpoint";s:19:"https://example.com";}');
+		$this->getSession()->visit($this->locatePath("/request/$matches[1]/$matches[2]/legacy/"));
+	}
+
+	/** @When I view this request without its owner cookie */
+	public function viewPublicRequest():void {
+		$url = $this->getSession()->getCurrentUrl();
+		$this->getSession()->setCookie("GT", null);
+		$this->getSession()->visit($url);
+		assertEquals(true, $this->getSession()->getPage()->find("css", "request-editor [name='method']")->hasAttribute("disabled"));
+	}
+
+	/** @When I open the raw HTTP panel */
+	public function openRawHttpPanel():void {
+		$panel = $this->getSession()->getPage()->find("css", "request-editor .message-format")->getParent();
+		if(!$panel->hasAttribute("open")) {
+			$panel->find("css", "summary")->click();
+		}
+	}
+
+	/** @When I choose raw HTTP format :format */
+	public function chooseRawHttpFormat(string $format):void {
+		$url = $this->getSession()->getCurrentUrl();
+		$this->getSession()->getPage()->find("css", "input[name='message-format'][value='$format']")->click();
+		assertEquals($url, $this->getSession()->getCurrentUrl(), "Switching format must not navigate");
+	}
+
+	/** @Then only raw HTTP format :format should be visible */
+	public function assertRawHttpFormat(string $format):void {
+		foreach(["message", "curl"] as $name) {
+			$page = $this->getSession()->getPage();
+			$field = $page->find("css", "request-editor textarea[name='$name']");
+			assertEquals($name === $format, $field->isVisible(), "$name visibility");
+			assertEquals(true, $field->hasAttribute("readonly"), "Output must be read only");
+			assertEquals($name === $format, $page->find("css", "input[name='message-format'][value='$name']")->isChecked());
+		}
+	}
+
+	/** @Then the cURL output should be: */
+	public function assertCurlOutput(PyStringNode $expected):void {
+		$field = $this->getSession()->getPage()->find("css", "request-editor textarea[name='curl']");
+		assertEquals($expected->getRaw(), $field->getValue());
+	}
+
+	/** @Then the cURL command should reproduce the request */
+	public function reproduceCurlRequest():void {
+		$command = $this->getSession()->getPage()->find("css", "request-editor textarea[name='curl']")->getValue();
+		// Route only the fixture host to the local HTTP server, just as FetchHandler does.
+		$command = str_replace("https://example.com/api/things", getenv("BEHAT_FAKE_SERVER_URL") . "/curl-redirect", $command);
+		$process = proc_open(["/bin/bash", "--noprofile", "--norc", "-c", $command],
+			[["pipe", "r"], ["pipe", "w"], ["pipe", "w"]], $pipes,
+			env_vars: ["API_KEY" => "private-token", "PASSWORD" => "private-password"]);
+		fclose($pipes[0]);
+		$output = stream_get_contents($pipes[1]);
+		$error = stream_get_contents($pipes[2]);
+		fclose($pipes[1]);
+		fclose($pipes[2]);
+		assertEquals(0, proc_close($process), $error);
+		foreach(["Method: POST", "Path: /api/things", "Query: q=two%20words", "Authorization: Bearer private-token", 'Request body: {"password":"private-password"}'] as $expected) {
+			\PHPUnit\Framework\Assert::assertStringContainsString($expected, $output);
+		}
+		\PHPUnit\Framework\Assert::assertStringNotContainsString("private-token", $this->getSession()->getPage()->getContent());
+		\PHPUnit\Framework\Assert::assertStringNotContainsString("private-password", $this->getSession()->getPage()->getContent());
+	}
+
+	/** @Then the raw HTTP controls should have balanced spacing */
+	public function assertRawHttpSpacing():void {
+		$result = $this->getSession()->evaluateScript(<<<'JS'
+			(() => {
+				const group = document.querySelector('request-editor .message-format');
+				const style = getComputedStyle(group);
+				const labels = [...group.querySelectorAll('label')].map(el => el.getBoundingClientRect());
+				return parseFloat(style.marginBlockStart) > 0
+					&& style.marginBlockStart === style.marginBlockEnd
+					&& labels[1].left > labels[0].right;
+			})()
+			JS);
+		assertEquals(true, $result, "Expected equal vertical margins and separated radio labels");
+	}
+
 	/** @Then the request raw message should be: */
 	public function theRequestRawMessageShouldBe(PyStringNode $expected):void {
 		$field = $this->getSession()

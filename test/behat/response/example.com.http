@@ -15,6 +15,7 @@ X-Api-Horse-Fake-Server: true
 		<li>Method: {{method}}</li>
 		<li>Path: {{path}}</li>
 		<li>Query: {{query}}</li>
+		<li>Authorization: {{header:Authorization}}</li>
 		<li>Request header one: {{header:X-Request-One}}</li>
 		<li>Request header two: {{header:X-Request-Two}}</li>
 		<li>Request body: {{body}}</li>

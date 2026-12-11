@@ -119,7 +119,19 @@ request-editor {
 		> button { flex-grow: 1; }
 	}
 
-	textarea[name="message"] {
+	.message-format {
+		@extend %p-toolbar;
+		--theme-toolbar-gap: var(--theme-space-4);
+		margin-block: var(--theme-space-4);
+	}
+
+	details:has([name="message-format"][value="message"]:checked) > .curl-output,
+	details:has([name="message-format"][value="curl"]:checked) > .text:not(.curl-output) {
+		display: none;
+	}
+
+	textarea[name="message"],
+	textarea[name="curl"] {
 		block-size: auto;
 		overflow-x: auto;
 		resize: vertical;
