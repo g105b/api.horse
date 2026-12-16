@@ -171,13 +171,40 @@
 		</div>
 	</details>
 
-	<details data-flux="update-inner">
-		<summary><h2>Raw HTTP message</h2></summary>
+	<details data-editor="raw-http" data-flux="update-inner">
+		<summary><h2>Raw HTTP message / cURL</h2></summary>
+		<div class="message-format">
+			<label><input type="radio" name="message-format" value="message" checked /> Message</label>
+			<label><input type="radio" name="message-format" value="curl" /> cURL</label>
+		</div>
 		<div class="text">
 			<label>
 				<span>Message</span>
-				<textarea name="message" disabled data-bind:html="rawMessage" data-bind:rows="rawMessageLines"></textarea>
+				<textarea name="message" readonly data-bind:html="rawMessage" data-bind:rows="rawMessageLines"></textarea>
 			</label>
+		</div>
+		<div class="text curl-output">
+			<label>
+				<span>cURL</span>
+				<textarea name="curl" readonly data-bind:html="curlCommand" data-bind:rows="curlCommandLines"></textarea>
+			</label>
+			<p role="alert" data-curl-import-error hidden></p>
+			<div class="actions">
+				<button type="button" popovertarget="curlImport">Import from cURL command</button>
+			</div>
+			<section id="curlImport" popover="auto" role="dialog" aria-labelledby="curlImportTitle">
+				<h2 id="curlImportTitle">Import from cURL command</h2>
+				<form method="post">
+					<label>
+						<span>Type / paste your cURL command</span>
+						<textarea name="curl-command" required rows="8" autocomplete="off"></textarea>
+					</label>
+					<div class="actions">
+						<button name="do" value="curl-import" class="positive">OK</button>
+						<button type="button" popovertarget="curlImport" popovertargetaction="hide">Cancel</button>
+					</div>
+				</form>
+			</section>
 		</div>
 	</details>
 

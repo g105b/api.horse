@@ -1,4 +1,10 @@
 <?php
+// A 307 preserves method and body, so the cURL regression test can verify redirects.
+if(parse_url($_SERVER["REQUEST_URI"] ?? "", PHP_URL_PATH) === "/curl-redirect") {
+	header("Location: /api/things?" . ($_SERVER["QUERY_STRING"] ?? ""), true, 307);
+	return;
+}
+
 $responseFile = getenv("BEHAT_FAKE_RESPONSE_FILE")
 	?: __DIR__ . "/response/example.com.http";
 

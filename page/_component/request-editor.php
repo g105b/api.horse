@@ -5,7 +5,7 @@ use App\Request\BodyEntityForm;
 use App\Request\BodyEntityMultipart;
 use App\Request\BodyEntityRaw;
 use App\Request\BodyEntityUrlEncoded;
-use App\Request\Collection\CollectionEntity;
+use App\Request\CurlCommandImporter;
 use App\Request\PrivateRequestRepository;
 use App\Request\RequestEntity;
 use App\Request\RequestRepository;
@@ -38,13 +38,21 @@ function go(
 	elseif(!$requestRepository instanceof PrivateRequestRepository) {
 		$element->querySelector("form.delete")?->remove();
 		foreach($element->querySelectorAll("input, select, textarea, button") as $control) {
-			$control->setAttribute("disabled", "");
+			if($control->getAttribute("name") !== "message-format") {
+				$control->setAttribute("disabled", "");
+			}
 		}
 	}
 
 	$element->querySelectorAll("[autofocus]")->forEach(function(Element $el) {
 		$el->autofocus = false;
 	});
+
+	if($input->getString("format") === "curl" || $input->getString("do") === "curl-import") {
+		$element->querySelector('[name="message-format"][value="message"]')->removeAttribute("checked");
+		$element->querySelector('[name="message-format"][value="curl"]')->setAttribute("checked", "");
+		$element->querySelector('[data-editor="raw-http"]')->open = true;
+	}
 
 // TODO: Extract this functionality into a UI class:
 	if($editorName = $input->getString("editor")) {
@@ -62,6 +70,38 @@ function go(
 			}
 		}
 	}
+}
+
+function do_curl_import(
+	Input $input,
+	Element $element,
+	RequestRepository $requestRepository,
+	?RequestEntity $requestEntity,
+	Response $response,
+	Uri $uri,
+):void {
+	if(!$requestRepository instanceof PrivateRequestRepository) {
+		$response->redirect(new UnauthorisedUri($uri, __FUNCTION__));
+		return;
+	}
+	$command = $input->getString("curl-command") ?? "";
+	try {
+		$imported = new CurlCommandImporter()->parse($command, $requestEntity?->id ?? "import");
+	}
+	catch(InvalidArgumentException $exception) {
+		$error = $element->querySelector("[data-curl-import-error]");
+		$error->textContent = $exception->getMessage();
+		$error->hidden = false;
+		$element->querySelector('[name="curl-command"]')->textContent = $command;
+		return;
+	}
+	if(!$requestEntity) {
+		$requestEntity = $requestRepository->create();
+		$imported = $imported->with(["id" => $requestEntity->id]);
+	}
+	$imported->name = $requestEntity->name;
+	$requestRepository->update($imported);
+	$response->redirect("../$imported->id/?editor=raw-http&format=curl");
 }
 
 function do_delete(
