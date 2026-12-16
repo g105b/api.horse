@@ -12,6 +12,15 @@ request-editor {
 	--theme-panel-header-direction: column;
 	--theme-panel-header-align-items: flex-start;
 
+	> header {
+		box-sizing: border-box;
+		block-size: 9rem;
+
+		@media (min-width: flair.$break-compact) {
+			block-size: 6rem;
+		}
+	}
+
 	.fields :where(input, select, textarea) {
 		--theme-control-font: var(--theme-font-mono);
 	}
