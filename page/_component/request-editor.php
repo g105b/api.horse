@@ -1,5 +1,8 @@
 <?php
 use App\Http\FetchHandler;
+use App\Http\BrowserRequest;
+use App\Http\BrowserResponse;
+use App\Http\FetchException;
 use App\Http\RateLimiter;
 use App\Request\BodyEntityForm;
 use App\Request\BodyEntityMultipart;
@@ -21,6 +24,7 @@ use Gt\Http\ServerInfo;
 use Gt\Http\Uri;
 use Gt\Input\Input;
 use Gt\Ulid\Ulid;
+use Gt\Session\Session;
 
 function go(
 	Input $input,
@@ -31,6 +35,11 @@ function go(
 	RequestRepository $requestRepository,
 ):void {
 	$binder->bindData($requestEntity);
+	$localHelp = $element->querySelector('[data-local-help]');
+	if($localHelp) {
+		$localHelp->hidden = !$requestEntity?->endpoint
+			|| !(new BrowserRequest())->isRequired($requestEntity->getFetchableUri());
+	}
 
 	if(!$requestEntity) {
 		$element->querySelector("form.delete")->remove();
@@ -418,6 +427,8 @@ function do_send(
 	Response $response,
 	ServerInfo $serverInfo,
 	Uri $uri,
+	Binder $binder,
+	Session $session,
 ):void {
 	if(!$requestEntity) {
 		$response->reload();
@@ -430,10 +441,48 @@ function do_send(
 
 	$requestEntity = $requestEntity->withInjectedSecrets($secretRepository->getAll());
 	$requestUri = $requestEntity->getFetchableUri();
+	$browserRequest = new BrowserRequest();
+	if($browserRequest->isRequired($requestUri)) {
+		$response->headers->set('Cache-Control', 'no-store');
+		$payload = $browserRequest->prepare($requestEntity);
+		$payload['token'] = bin2hex(random_bytes(32));
+		$session->set("browserRequest:$requestEntity->id", [
+			'token' => $payload['token'],
+			'expires' => time() + 300,
+		]);
+		$binder->bindKeyValue('browserRequest', json_encode($payload, JSON_THROW_ON_ERROR));
+		return;
+	}
 	$rateLimiter->limit($requestUri->getHost(), $serverInfo->getRemoteAddress());
 	$responseEntity = $fetchHandler->fetchResponse($requestEntity);
 // TODO: Stop deleting all the responses after issue #3 is implemented.
 	$responseRepository->deleteAll($requestEntity);
 	$responseRepository->storeResponse($requestEntity, $responseEntity);
 	$response->reload();
+}
+
+function do_store_browser_response(
+	RequestRepository $requestRepository,
+	RequestEntity $requestEntity,
+	ResponseRepository $responseRepository,
+	Input $input,
+	Session $session,
+	Response $response,
+	Uri $uri,
+):void {
+	if(!$requestRepository instanceof PrivateRequestRepository) {
+		$response->redirect(new UnauthorisedUri($uri, __FUNCTION__));
+		return;
+	}
+	$key = "browserRequest:$requestEntity->id";
+	$pending = $session->get($key);
+	if(!is_array($pending) || $pending['expires'] < time()
+		|| !hash_equals($pending['token'], $input->getString('browser-token') ?? '')) {
+		throw new FetchException('This browser request has expired or was already saved. Send it again.');
+	}
+	$responseEntity = (new BrowserResponse())->decode($input->getString('browser-response') ?? '');
+	$session->remove($key);
+	$responseRepository->deleteAll($requestEntity);
+	$responseRepository->storeResponse($requestEntity, $responseEntity);
+	$response->redirect($uri->withQueryValue('browser-saved', '1'));
 }

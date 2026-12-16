@@ -1,12 +1,12 @@
 <?php
-namespace App\Test\Request;
+namespace App\Test\Integration\Request\Collection;
 
 use App\Request\Collection\CollectionMode;
 use App\Request\Collection\PrivateCollectionRepository;
 use App\Request\PrivateRequestRepository;
 use PHPUnit\Framework\TestCase;
 
-class CollectionRepositoryTest extends TestCase {
+class PrivateCollectionRepositoryTest extends TestCase {
 	private string $tmpDir;
 
 	protected function setUp():void {
@@ -48,7 +48,7 @@ class CollectionRepositoryTest extends TestCase {
 		mkdir("$targetRoot/request", recursive: true);
 
 		$sourceCollectionRepository = new PrivateCollectionRepository($sourceRoot, CollectionMode::request);
-		$targetCollectionRepository = new PrivateCollectionRepository($targetRoot, CollectionMode::request);
+		$sut = new PrivateCollectionRepository($targetRoot, CollectionMode::request);
 
 		$sourceCollection = $sourceCollectionRepository->create("Access Card");
 		$sourceCollectionRepository->save($sourceCollection);
@@ -74,7 +74,7 @@ class CollectionRepositoryTest extends TestCase {
 			"API_KEY=\"secret\"\n",
 		);
 
-		$forkedCollection = $targetCollectionRepository->fork(
+		$forkedCollection = $sut->fork(
 			$sourceCollectionRepository,
 			$sourceCollection,
 			"Forked Access Card",

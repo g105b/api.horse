@@ -1,5 +1,5 @@
 <?php
-namespace App\Test\Request;
+namespace App\Test\Integration\Request;
 
 use App\Request\SecretRepository;
 use PHPUnit\Framework\TestCase;
@@ -16,22 +16,20 @@ class SecretRepositoryTest extends TestCase {
 		$this->deleteDir($this->tempDir);
 	}
 
-	public function testRemoveDeletesOnlyMatchingSecret():void {
-		$sut = new SecretRepository($this->tempDir);
-		$sut->create("FIRST_SECRET", "first-value");
+	public function testRemove_deletesOnlyMatchingSecret():void {
+		file_put_contents(
+			"$this->tempDir/secrets.ini",
+			"FIRST_SECRET=\"first-value\"\nSECOND_SECRET=\"second-value\"\n",
+		);
 
 		$sut = new SecretRepository($this->tempDir);
-		$sut->create("SECOND_SECRET", "second-value");
 
-		$sut = new SecretRepository($this->tempDir);
 		$sut->remove("FIRST_SECRET");
 
-		$sut = new SecretRepository($this->tempDir);
-		$secretList = $sut->getAll();
-
-		self::assertCount(1, $secretList);
-		self::assertSame("SECOND_SECRET", $secretList[0]->key);
-		self::assertSame("second-value", $secretList[0]->getSecretValue());
+		self::assertSame(
+			["SECOND_SECRET" => "second-value"],
+			parse_ini_file("$this->tempDir/secrets.ini"),
+		);
 	}
 
 	private function deleteDir(string $dir):void {

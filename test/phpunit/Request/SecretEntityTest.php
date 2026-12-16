@@ -5,7 +5,7 @@ use App\Request\SecretEntity;
 use PHPUnit\Framework\TestCase;
 
 class SecretEntityTest extends TestCase {
-	public function testCensoredValue():void {
+	public function testConstruct_censoredValue():void {
 		$sut = new SecretEntity(
 			"EXAMPLE_KEY",
 			"example value",
@@ -15,7 +15,7 @@ class SecretEntityTest extends TestCase {
 		self::assertSame($expectedCensor, $sut->censoredValue);
 	}
 
-	public function testCensoredValue_short4():void {
+	public function testConstruct_fourCharacterSecret():void {
 		$sut = new SecretEntity(
 			"EXAMPLE_KEY",
 			"test",
@@ -25,7 +25,7 @@ class SecretEntityTest extends TestCase {
 		self::assertSame($expectedCensor, $sut->censoredValue);
 	}
 
-	public function testCensoredValue_short3():void {
+	public function testConstruct_threeCharacterSecret():void {
 		$sut = new SecretEntity(
 			"EXAMPLE_KEY",
 			"php",
@@ -35,7 +35,7 @@ class SecretEntityTest extends TestCase {
 		self::assertSame($expectedCensor, $sut->censoredValue);
 	}
 
-	public function testCensoredValueFullyRedacted():void {
+	public function testConstruct_fullyRedacted():void {
 		$sut = new SecretEntity(
 			"EXAMPLE_KEY",
 			"example value",

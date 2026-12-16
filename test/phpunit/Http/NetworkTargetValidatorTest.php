@@ -9,10 +9,12 @@ use PHPUnit\Framework\TestCase;
 
 class NetworkTargetValidatorTest extends TestCase {
 	#[DataProvider("blockedIpAddressProvider")]
-	public function testAssertIpAddressAllowedRejectsPrivateAndReservedAddresses(string $ipAddress):void {
+	public function testAssertIpAddressAllowed_privateAndReservedAddresses(string $ipAddress):void {
+		$sut = new NetworkTargetValidator();
+
 		$this->expectException(NetworkTargetException::class);
 
-		(new NetworkTargetValidator())->assertIpAddressAllowed($ipAddress);
+		$sut->assertIpAddressAllowed($ipAddress);
 	}
 
 	/** @return array<string, array<string>> */
@@ -31,29 +33,37 @@ class NetworkTargetValidatorTest extends TestCase {
 		];
 	}
 
-	public function testAssertIpAddressAllowedAcceptsPublicAddress():void {
-		(new NetworkTargetValidator())->assertIpAddressAllowed("8.8.8.8");
+	public function testAssertIpAddressAllowed_publicAddress():void {
+		$sut = new NetworkTargetValidator();
+
+		$sut->assertIpAddressAllowed("8.8.8.8");
+
 		self::addToAssertionCount(1);
 	}
 
-	public function testAssertIpAddressAllowedRejectsConfiguredServerAddress():void {
+	public function testAssertIpAddressAllowed_configuredServerAddress():void {
+		$sut = new NetworkTargetValidator(["8.8.8.8"]);
+
 		$this->expectException(NetworkTargetException::class);
 		$this->expectExceptionMessage("this server");
 
-		(new NetworkTargetValidator(["8.8.8.8"]))
-			->assertIpAddressAllowed("8.8.8.8");
+		$sut->assertIpAddressAllowed("8.8.8.8");
 	}
 
-	public function testAssertUriAllowedRejectsNonHttpProtocol():void {
+	public function testAssertUriAllowed_nonHttpProtocol():void {
+		$sut = new NetworkTargetValidator();
+
 		$this->expectException(NetworkTargetException::class);
 		$this->expectExceptionMessage("HTTP and HTTPS");
 
-		(new NetworkTargetValidator())->assertUriAllowed(new Uri("file:///etc/passwd"));
+		$sut->assertUriAllowed(new Uri("file:///etc/passwd"));
 	}
 
-	public function testAssertUriAllowedRejectsPrivateLiteralAddress():void {
+	public function testAssertUriAllowed_privateLiteralAddress():void {
+		$sut = new NetworkTargetValidator();
+
 		$this->expectException(NetworkTargetException::class);
 
-		(new NetworkTargetValidator())->assertUriAllowed(new Uri("http://127.0.0.1/private"));
+		$sut->assertUriAllowed(new Uri("http://127.0.0.1/private"));
 	}
 }

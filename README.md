@@ -58,6 +58,25 @@ All of the settings you pick in the request editor will keep the Raw HTTP messag
 
 The response viewer shows the response returned by the server after the request has been sent. You can inspect the status, headers, and response body, then adjust the request and send it again until you've got the behaviour you expect.
 
+### Local API requests
+
+Localhost, `.localhost`, `.local`, single-label intranet names, and private IPv4/IPv6 addresses automatically use your browser's connection. This includes loopback, link-local, shared (`100.64/10`), unspecified, IPv4-mapped local addresses, and numeric forms such as `127.1`. Other destinations use the server; custom domains resolving privately are not detected.
+
+Your API must return CORS headers, including on errors, and handle OPTIONS preflights. For example:
+
+```http
+Access-Control-Allow-Origin: https://api.horse
+Access-Control-Allow-Methods: GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS
+Access-Control-Allow-Headers: Content-Type, Authorization, X-Api-Key
+Access-Control-Expose-Headers: X-Request-Id, X-RateLimit-Remaining
+```
+
+Adjust methods and headers to your API. Origin `*` also works. Allow local network access when prompted; browser HTTP/TLS restrictions still apply.
+
+Browser requests omit cookies but support explicit Authorization headers. Browser-controlled headers (including Cookie, Host, Origin, Content-Length and User-Agent), GET/HEAD bodies, and some methods are restricted. Only CORS-exposed response headers are visible; Set-Cookie is unavailable. Responses are limited to 5 MiB and requests time out after 60 seconds.
+
+PHP still prepares requests and resolves secrets; responses, including HTTP errors and binary data, are uploaded to normal api.horse history. JavaScript Fetch needs no WASM runtime or CDN. Uploads retain CSRF protection and require a one-time, request-bound session token valid for five minutes. Failed requests or uploads are never retried automatically: the API may already have processed the request.
+
 ### Requests and collections
 
 Requests live inside collections. A collection is a group of related requests, so you can keep all the calls for a project, service, bug report, or support conversation together.

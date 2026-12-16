@@ -75,7 +75,9 @@ class FetchHandlerTest extends TestCase {
 			->method("awaitFetch")
 			->willReturn($response);
 
-		$responseEntity = (new FetchHandler())->fetchResponse($requestEntity, $http);
+		$sut = new FetchHandler();
+
+		$responseEntity = $sut->fetchResponse($requestEntity, $http);
 
 		self::assertSame($imageBytes, $responseEntity->getBody());
 		self::assertTrue($responseEntity->isImage());
@@ -85,7 +87,7 @@ class FetchHandlerTest extends TestCase {
 		);
 	}
 
-	public function testFetchResponseRewritesConfiguredBehatHostsToFakeServer():void {
+	public function testFetchResponse_rewritesConfiguredBehatHostsToFakeServer():void {
 		$previousFakeServerUrl = getenv("BEHAT_FAKE_SERVER_URL");
 		$previousFakeServerHosts = getenv("BEHAT_FAKE_SERVER_HOSTS");
 		putenv("BEHAT_FAKE_SERVER_URL=http://127.0.0.1:9876");
@@ -111,7 +113,9 @@ class FetchHandlerTest extends TestCase {
 				)
 				->willReturn($response);
 
-			$responseEntity = (new FetchHandler())->fetchResponse($requestEntity, $http);
+			$sut = new FetchHandler();
+
+			$responseEntity = $sut->fetchResponse($requestEntity, $http);
 
 			self::assertSame("fake response", $responseEntity->getBody());
 		}
@@ -121,7 +125,8 @@ class FetchHandlerTest extends TestCase {
 		}
 	}
 
-	public function testFetchResponseRejectsOversizedRequestBody():void {
+	public function testFetchResponse_oversizedRequestBody():void {
+		$sut = new FetchHandler();
 		$requestEntity = new RequestEntity("request-1");
 		$requestEntity->method = "POST";
 		$requestEntity->endpoint = "https://example.com/items";
@@ -134,10 +139,11 @@ class FetchHandlerTest extends TestCase {
 		$this->expectException(FetchException::class);
 		$this->expectExceptionMessage("Request body exceeds the maximum size");
 
-		(new FetchHandler())->fetchResponse($requestEntity, $http);
+		$sut->fetchResponse($requestEntity, $http);
 	}
 
-	public function testFetchResponseRejectsOversizedResponseBody():void {
+	public function testFetchResponse_oversizedResponseBody():void {
+		$sut = new FetchHandler();
 		$requestEntity = new RequestEntity("request-1");
 		$requestEntity->method = "GET";
 		$requestEntity->endpoint = "https://example.com/items";
@@ -145,16 +151,17 @@ class FetchHandlerTest extends TestCase {
 		$response = new Response(200);
 		$response->getBody()->write(str_repeat("x", FetchHandler::MAX_RESPONSE_BODY_BYTES + 1));
 
-		$http = self::createMock(Http::class);
+		$http = self::createStub(Http::class);
 		$http->method("awaitFetch")->willReturn($response);
 
 		$this->expectException(FetchException::class);
 		$this->expectExceptionMessage("Response body exceeds the maximum size");
 
-		(new FetchHandler())->fetchResponse($requestEntity, $http);
+		$sut->fetchResponse($requestEntity, $http);
 	}
 
-	public function testFetchResponseRejectsOversizedResponseHeaders():void {
+	public function testFetchResponse_oversizedResponseHeaders():void {
+		$sut = new FetchHandler();
 		$requestEntity = new RequestEntity("request-1");
 		$requestEntity->method = "GET";
 		$requestEntity->endpoint = "https://example.com/items";
@@ -166,16 +173,17 @@ class FetchHandlerTest extends TestCase {
 			]),
 		);
 
-		$http = self::createMock(Http::class);
+		$http = self::createStub(Http::class);
 		$http->method("awaitFetch")->willReturn($response);
 
 		$this->expectException(FetchException::class);
 		$this->expectExceptionMessage("Response headers exceed the maximum size");
 
-		(new FetchHandler())->fetchResponse($requestEntity, $http);
+		$sut->fetchResponse($requestEntity, $http);
 	}
 
-	public function testFetchResponseRejectsPrivateNetworkDestination():void {
+	public function testFetchResponse_privateNetworkDestination():void {
+		$sut = new FetchHandler();
 		$requestEntity = new RequestEntity("request-1");
 		$requestEntity->method = "GET";
 		$requestEntity->endpoint = "http://127.0.0.1/private";
@@ -183,7 +191,7 @@ class FetchHandlerTest extends TestCase {
 		$this->expectException(NetworkTargetException::class);
 		$this->expectExceptionMessage("private or reserved");
 
-		(new FetchHandler())->fetchResponse($requestEntity);
+		$sut->fetchResponse($requestEntity);
 	}
 
 	private static function restoreEnv(string $name, string|false $value):void {

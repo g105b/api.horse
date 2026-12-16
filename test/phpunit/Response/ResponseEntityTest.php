@@ -6,7 +6,7 @@ use App\Response\ResponseEntity;
 use PHPUnit\Framework\TestCase;
 
 class ResponseEntityTest extends TestCase {
-	public function testWithRedactedSecretsRedactsHeadersAndBodyWithSuffix():void {
+	public function testWithRedactedSecrets_withSuffix():void {
 		$sut = new ResponseEntity();
 		$sut->setStatus(200, "OK");
 		$sut->addHeader("Content-type", "application/json");
@@ -24,7 +24,7 @@ class ResponseEntityTest extends TestCase {
 		self::assertSame('{"token":"secret-value"}', $sut->body);
 	}
 
-	public function testWithRedactedSecretsRedactsHeadersAndBodyWithoutSuffix():void {
+	public function testWithRedactedSecrets_withoutSuffix():void {
 		$sut = new ResponseEntity();
 		$sut->setStatus(200, "OK");
 		$sut->addHeader("Content-type", "text/plain");
@@ -39,7 +39,7 @@ class ResponseEntityTest extends TestCase {
 		self::assertSame("The token is ••••••••.", $redacted->body);
 	}
 
-	public function testGetContentTypeNormalisesHeaderValue():void {
+	public function testGetContentType_normalisesHeaderValue():void {
 		$sut = new ResponseEntity();
 		$sut->setStatus(200, "OK");
 		$sut->addHeader("Content-Type", " Text/HTML ; charset=UTF-8");

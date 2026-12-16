@@ -48,7 +48,22 @@
 			<span>Endpoint</span>
 			<input name="endpoint" placeholder="e.g. https://api.example.com/test" required type="url" autocomplete="off" data-bind:value="@name" />
 		</label>
+		<div class="local-help" data-local-help hidden>
+			<button type="button" data-icon="help-circle" popovertarget="localRequestHelp" aria-label="Help with local API requests" title="Help with local API requests"></button>
+		</div>
 	</div>
+
+	<section id="localRequestHelp" popover="auto" role="dialog" aria-labelledby="localRequestHelpTitle">
+		<h2 id="localRequestHelpTitle">Sending to a local API</h2>
+		<p>Local and private API requests are sent from your browser, so localhost refers to your computer.</p>
+		<p>Your API must allow this site's origin or <code>*</code> through CORS, including any OPTIONS preflight. Allow local network access if your browser asks.</p>
+		<p>For example, return this response header from your local API:</p>
+		<pre><code>Access-Control-Allow-Origin: https://api.horse</code></pre>
+		<p>Responses are saved to your api.horse history. Browser-controlled headers such as Cookie and Host cannot be set, and responses are limited to 5 MiB.</p>
+		<div class="actions">
+			<button type="button" popovertarget="localRequestHelp" popovertargetaction="hide">Close</button>
+		</div>
+	</section>
 
 	<div class="actions">
 		<button name="do" value="update" data-flux="autosave">Update</button>
@@ -183,5 +198,8 @@
 
 	<form class="actions primary" method="post" data-flux="update-outer">
 		<button name="do" value="send" data-flux="submit">Send request</button>
+		<textarea hidden data-browser-request data-bind:text="browserRequest"></textarea>
+		<p data-browser-status role="status" hidden></p>
+		<noscript>Sending to local APIs requires JavaScript.</noscript>
 	</form>
 </div>

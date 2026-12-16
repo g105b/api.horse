@@ -9,10 +9,13 @@
 	<coverage />
 
 	<testsuites>
-		<testsuite name="main">
+		<testsuite name="unit">
 			<directory>
 				./test/phpunit/
 			</directory>
+		</testsuite>
+		<testsuite name="integration">
+			<directory>./test/integration/</directory>
 		</testsuite>
 	</testsuites>
 
