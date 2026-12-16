@@ -19,7 +19,7 @@
 	<link rel="author" href="/humans.txt" />
 	<link rel="icon" href="/asset/horse-face.png" sizes="any" />
 	<link rel="manifest" href="/asset/site.webmanifest" />
-	<link rel="stylesheet" href="/style.css" />
+	<link rel="stylesheet" href="/style.css?v={{hash}}" />
 	<script async defer data-domain="api.horse" src="https://traffic.brightflair.com/js/pa-9VUUbenUONS9AaqV_7tLv.js"></script>
 	<script>
 		window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
@@ -28,8 +28,8 @@
 	<script data-bind:remove="?!plausibleLogin">
 		plausible('Login');
 	</script>
-	<script src="/script.js" defer></script>
+	<script src="/script.js?v={{hash}}" defer></script>
 </head>
-<body>
+<body data-bind:data-hash="hash">
 <global-header />
 
