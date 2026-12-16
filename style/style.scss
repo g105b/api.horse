@@ -1,4 +1,6 @@
 @use "font/mona-sans";
+@use "font/monaspace";
+
 @use "../node_modules/flair/style/lib/flair" with (
 	$break-shell: 46rem,
 	$break-nav: 46rem,
@@ -27,6 +29,9 @@ html {
 
 	// Application branding; the library owns the control and interaction rules.
 	--app-sponsor-color: hotpink;
+	--theme-font-body: "Mona Sans", system-ui, sans-serif;
+	--theme-font-heading: var(--theme-font-body);
+	--theme-font-mono: "Monaspace", ui-monospace, monospace;
 
 	font-size: 14px;
 	background: var(--theme-color-surface);
