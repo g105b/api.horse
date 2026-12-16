@@ -8,11 +8,12 @@ use PHPUnit\Framework\TestCase;
 
 class JsonSyntaxHighlighterTest extends TestCase {
 	#[DataProvider("jsonProvider")]
-	public function testFormatAppendsHighlightedContent(string $json, string $expectedText):void {
+	public function testFormat_highlightedContent(string $json, string $expectedText):void {
+		$sut = new JsonSyntaxHighlighter();
 		$document = new HTMLDocument('<div class="syntax-highlight"></div>');
 		$element = $document->querySelector(".syntax-highlight");
 
-		(new JsonSyntaxHighlighter())->format($element, $json);
+		$sut->format($element, $json);
 
 		$wrapper = $element->querySelector(".syntax-highlighter-json");
 		self::assertNotNull($wrapper);
@@ -23,9 +24,9 @@ class JsonSyntaxHighlighterTest extends TestCase {
 	public static function jsonProvider():array {
 		return [
 			"string" => ['"hello"', '"hello"'],
-			"number" => ['42', '42'],
-			"null" => ['null', 'null'],
-			"list" => ['[1, 2]', '1'],
+			"number" => ["42", "42"],
+			"null" => ["null", "null"],
+			"list" => ["[1, 2]", "1"],
 			"object" => ['{"name": "horse"}', '"horse"'],
 		];
 	}

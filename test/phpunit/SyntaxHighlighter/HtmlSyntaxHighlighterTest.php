@@ -7,7 +7,8 @@ use Gt\Dom\HTMLDocument;
 use PHPUnit\Framework\TestCase;
 
 class HtmlSyntaxHighlighterTest extends TestCase {
-	public function testFormatIgnoresPreviousLibxmlErrors():void {
+	public function testFormat_previousLibxmlErrors():void {
+		$sut = new HtmlSyntaxHighlighter();
 		$previousUseInternalErrors = libxml_use_internal_errors(true);
 		(new DOMDocument())->loadHTML("<http-message></http-message>");
 
@@ -17,7 +18,7 @@ class HtmlSyntaxHighlighterTest extends TestCase {
 			);
 			$element = $document->querySelector("http-message");
 
-			(new HtmlSyntaxHighlighter())->format(
+			$sut->format(
 				$element,
 				"<h1>Example Domain</h1>",
 			);

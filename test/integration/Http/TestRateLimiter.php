@@ -1,5 +1,5 @@
 <?php
-namespace App\Test\Http;
+namespace App\Test\Integration\Http;
 
 use App\Http\RateLimiter;
 

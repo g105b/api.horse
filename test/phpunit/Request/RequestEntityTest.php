@@ -12,14 +12,16 @@ use App\Request\SecretEntity;
 use PHPUnit\Framework\TestCase;
 
 class RequestEntityTest extends TestCase {
-	public function testGetRawMessageReturnsIncompleteUntilMethodAndEndpointAreSet():void {
+	public function testGetRawMessage_incompleteRequest():void {
+		$sut = new RequestEntity("request-1");
+
 		self::assertSame(
 			"INCOMPLETE",
-			(new RequestEntity("request-1"))->getRawMessage(),
+			$sut->getRawMessage(),
 		);
 	}
 
-	public function testGetRawMessageBuildsRequestLineHeadersAndBody():void {
+	public function testGetRawMessage_requestLineHeadersAndBody():void {
 		$sut = new RequestEntity("request-1");
 		$sut->method = "post";
 		$sut->endpoint = "https://api.example.com/items";
@@ -46,7 +48,7 @@ class RequestEntityTest extends TestCase {
 		);
 	}
 
-	public function testGetRawMessageAddsMultipartContentTypeBoundary():void {
+	public function testGetRawMessage_multipartContentTypeBoundary():void {
 		$sut = new RequestEntity("request-1");
 		$sut->method = "POST";
 		$sut->endpoint = "https://api.example.com/upload";
@@ -66,34 +68,43 @@ class RequestEntityTest extends TestCase {
 		);
 	}
 
-	public function testFetchableValuesAreDerivedFromRequestState():void {
+	public function testGetFetchableUri_mergesEndpointAndEditorQueryParameters():void {
 		$sut = new RequestEntity("request-1");
-		$sut->method = "PATCH";
 		$sut->endpoint = "https://api.example.com/items?existing=keep";
 		$sut->queryStringParameters = [
 			new QueryStringEntity("query-1", "page", "2"),
 			new QueryStringEntity("query-2", "empty", null),
-		];
-		$sut->headers = [
-			new HeaderEntity("header-1", "Authorization", "Bearer token"),
-		];
-		$sut->body = new BodyEntityUrlEncoded("body-1");
-		$sut->body->parameters = [
-			new BodyParameterEntity("param-1", "name", "Api Horse"),
 		];
 
 		self::assertSame(
 			"https://api.example.com/items?existing=keep&page=2&empty",
 			(string)$sut->getFetchableUri(),
 		);
+	}
+
+	public function testGetFetchableHeaders_convertsHeaderEntitiesToRequestHeaders():void {
+		$sut = new RequestEntity("request-1");
+		$sut->headers = [
+			new HeaderEntity("header-1", "Authorization", "Bearer token"),
+		];
+
 		self::assertSame(
 			["Authorization" => "Bearer token"],
 			$sut->getFetchableHeaders(),
 		);
+	}
+
+	public function testGetFetchableBody_serialisesFormParameters():void {
+		$sut = new RequestEntity("request-1");
+		$sut->body = new BodyEntityUrlEncoded("body-1");
+		$sut->body->parameters = [
+			new BodyParameterEntity("param-1", "name", "Api Horse"),
+		];
+
 		self::assertSame("name=Api+Horse", $sut->getFetchableBody());
 	}
 
-	public function testInferContentTypeReplacesExistingContentTypeHeader():void {
+	public function testInferContentType_replacesExistingHeader():void {
 		$sut = new RequestEntity("request-1");
 		$sut->headers = [
 			new HeaderEntity("header-1", "Accept", "application/json"),
@@ -112,13 +123,13 @@ class RequestEntityTest extends TestCase {
 		);
 	}
 
-	public function testWithInjectedSecretsReturnsSameInstanceWhenNoSecretsAreProvided():void {
+	public function testWithInjectedSecrets_noSecrets():void {
 		$sut = new RequestEntity("request-1");
 
 		self::assertSame($sut, $sut->withInjectedSecrets([]));
 	}
 
-	public function testWithInjectedSecretsInjectsRequestFieldsWithoutMutatingOriginal():void {
+	public function testWithInjectedSecrets_preservesOriginalEndpoint():void {
 		$sut = new RequestEntity("request-1");
 		$sut->endpoint = "https://{{HOST}}/items";
 		$sut->queryStringParameters = [
@@ -143,7 +154,7 @@ class RequestEntityTest extends TestCase {
 		self::assertSame('{"token":"secret-token"}', $clone->body->content);
 	}
 
-	public function testWithInjectedSecretsInjectsFormBodyParameters():void {
+	public function testWithInjectedSecrets_formBodyParameters():void {
 		$sut = new RequestEntity("request-1");
 		$sut->endpoint = "https://example.com";
 		$sut->body = new BodyEntityUrlEncoded("body-1");

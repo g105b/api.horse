@@ -1,5 +1,5 @@
 <?php
-namespace App\Test\Request;
+namespace App\Test\Integration\Request;
 
 use App\Request\MaximumRequestCountException;
 use App\Request\PrivateRequestRepository;

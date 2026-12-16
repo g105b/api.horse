@@ -45,6 +45,17 @@ request-editor {
 		margin-block-start: var(--theme-space-4);
 	}
 
+	.local-help {
+		@include flair.icon($names: (help-circle));
+		flex: 0 0 auto;
+		align-self: end;
+
+		> button {
+			@extend %o-icon-button-plain;
+			font-weight: var(--theme-heading-weight);
+		}
+	}
+
 	details {
 		@extend %o-disclosure;
 		// Each disclosure owns its surface, independently of the outer panel.
