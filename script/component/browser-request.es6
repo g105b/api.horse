@@ -54,7 +54,7 @@ async function runPreparedRequest() {
 		location.replace(destination.href);
 	} catch(error) {
 		status.textContent = received ? error.message
-			: `Browser request failed: ${error.message}. Check that the API is running, permits this site's origin with CORS (including OPTIONS preflight), and that local network permission is allowed. See the browser console for details. The request may have reached the API; it has not been retried.`;
+			: `Local request failed: ${error.message}. To test localhost APIs, send the header 'Access-Control-Allow-Origin: https://api.horse'.`;
 	} finally {
 		active = false;
 		button.disabled = false;
