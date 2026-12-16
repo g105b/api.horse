@@ -3,7 +3,8 @@
 	font-style: normal;
 	font-weight: 200 900;
 	font-stretch: 75% 125%;
-	src: url("/asset/font/MonaSans-VariableFont_wdth,wght.ttf") format("truetype");
+	font-display: swap;
+	src: url("/asset/font/MonaSansVF[wdth,opsz,wght].woff2") format("woff2");
 }
 
 @font-face {
@@ -11,5 +12,6 @@
 	font-style: italic;
 	font-weight: 200 900;
 	font-stretch: 75% 125%;
-	src: url("/asset/font/MonaSans-Italic-VariableFont_wdth,wght.ttf") format("truetype");
+	font-display: swap;
+	src: url("/asset/font/MonaSansVF-Italic[wdth,opsz,wght].woff2") format("woff2");
 }
